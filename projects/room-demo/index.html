@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="he" dir="rtl" data-resolution="portrait">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>room-demo</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: "Noto Sans Hebrew"; font-weight: 300 900; src: url(assets/fonts/NotoSansHebrew-hebrew.woff2) format("woff2"); unicode-range: U+0590-05FF, U+FB1D-FB4F; }
+      @font-face { font-family: "Noto Sans Hebrew"; font-weight: 300 900; src: url(assets/fonts/NotoSansHebrew-latin.woff2) format("woff2"); unicode-range: U+0000-00FF, U+2000-206F; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1080px; height: 1920px; overflow: hidden; background: #0b0a1a; }
+      body { font-family: "Noto Sans Hebrew", sans-serif; color: #f5f3ff; direction: rtl; }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; background: #0b0a1a; }
+      .bg { position: absolute; inset: 0; background: #0b0a1a; }
+      .glow { position: absolute; border-radius: 50%; filter: blur(120px); }
+      #glow-v { width: 900px; height: 900px; left: -200px; top: 60px; background: rgba(139, 92, 246, 0.42); }
+      #glow-c { width: 760px; height: 760px; left: 520px; top: 1180px; background: rgba(34, 211, 238, 0.24); }
+      .clip { position: absolute; inset: 0; }
+      .title { position: absolute; left: 80px; width: 920px; top: 250px; text-align: center; font-weight: 900; font-size: 104px; line-height: 1.12; }
+      .sub { position: absolute; left: 80px; width: 920px; text-align: center; font-weight: 700; font-size: 50px; color: #a5a1c9; }
+      .caption { inset: auto; left: 90px; width: 900px; top: 1610px; height: 170px; display: flex; align-items: center; justify-content: center; }
+      .caption span { display: block; text-align: center; font-weight: 800; font-size: 46px; line-height: 1.25; padding: 18px 34px; border-radius: 26px; background: rgba(24, 20, 52, 0.82); border: 2px solid rgba(167, 139, 250, 0.35); }
+
+      /* scene 1: the take */
+      #phone { position: absolute; left: 330px; top: 520px; width: 420px; height: 640px; border-radius: 44px; overflow: hidden; border: 6px solid rgba(167, 139, 250, 0.5); background: linear-gradient(180deg, #2a2457, #120f29); }
+      #phone svg { display: block; width: 100%; height: 100%; }
+      #rec { position: absolute; left: 356px; top: 548px; width: 150px; height: 56px; border-radius: 28px; background: rgba(11, 10, 26, 0.75); display: flex; align-items: center; justify-content: center; gap: 12px; direction: ltr; font-weight: 800; font-size: 28px; }
+      #rec-dot { display: block; width: 20px; height: 20px; border-radius: 50%; background: #f43f5e; }
+      #take-bar { position: absolute; left: 120px; top: 1270px; width: 840px; height: 120px; border-radius: 24px; background: #8b5cf6; transform-origin: 100% 50%; }
+      #take-label { position: absolute; left: 120px; top: 1270px; width: 840px; height: 120px; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 50px; }
+
+      /* scene 2: cut into ideas, a sketch for each */
+      #parts { position: absolute; left: 90px; top: 560px; width: 900px; height: 150px; display: flex; gap: 14px; }
+      .part { flex: 1; height: 150px; border-radius: 24px; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 56px; background: #8b5cf6; }
+      .part.c { background: #22d3ee; color: #06202a; } .part.g { background: #4ade80; color: #052e16; } .part.a { background: #fbbf24; color: #2a1a02; } .part.p { background: #f472b6; color: #2a0716; }
+      .part.wide { flex: 2; }
+      #sub2 { top: 790px; }
+      .mini { position: absolute; top: 920px; width: 280px; height: 440px; border-radius: 30px; overflow: hidden; background: rgba(24, 20, 52, 0.85); border: 2px solid rgba(167, 139, 250, 0.4); border-right: 12px solid #8b5cf6; }
+      #mini1 { left: 710px; } #mini2 { left: 400px; border-right-color: #22d3ee; } #mini3 { left: 90px; border-right-color: #4ade80; }
+      #m1-dot { position: absolute; left: 74px; top: 150px; width: 120px; height: 120px; border-radius: 50%; background: #8b5cf6; }
+      .m2-bar { position: absolute; top: 120px; width: 44px; height: 220px; border-radius: 12px; background: #22d3ee; transform-origin: 50% 100%; }
+      #m2-a { left: 44px; } #m2-b { left: 112px; } #m2-c { left: 180px; }
+      .m3-line { position: absolute; left: 36px; height: 30px; border-radius: 15px; background: #4ade80; transform-origin: 100% 50%; }
+      #m3-a { top: 140px; width: 196px; } #m3-b { top: 205px; width: 150px; left: 82px; } #m3-c { top: 270px; width: 176px; left: 56px; }
+
+      /* scene 3: approve or comment */
+      .choice { position: absolute; left: 110px; width: 860px; border-radius: 34px; background: rgba(24, 20, 52, 0.88); border: 2px solid rgba(167, 139, 250, 0.4); display: flex; align-items: center; gap: 34px; padding: 0 50px; }
+      #approve { top: 560px; height: 230px; border-right: 16px solid #4ade80; }
+      #comment { top: 850px; height: 330px; border-right: 16px solid #fbbf24; }
+      .choice b { display: block; font-weight: 900; font-size: 76px; }
+      .badge { flex: none; width: 120px; height: 120px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+      #approve .badge { background: #4ade80; } #comment .badge { background: #fbbf24; }
+      .badge svg { display: block; width: 68px; height: 68px; }
+      #comment-text { display: block; margin-top: 12px; font-weight: 700; font-size: 44px; color: #a5a1c9; }
+
+      /* scene 4: only then we build */
+      #build-title { top: 620px; font-size: 150px; }
+      #build-track { position: absolute; left: 120px; top: 1000px; width: 840px; height: 70px; border-radius: 35px; background: rgba(24, 20, 52, 0.9); border: 2px solid rgba(167, 139, 250, 0.4); overflow: hidden; }
+      #build-fill { width: 100%; height: 100%; background: linear-gradient(270deg, #8b5cf6, #22d3ee 55%, #4ade80); transform-origin: 100% 50%; }
+
+      /* scene 5: watch, comment, next version */
+      #player { position: absolute; left: 290px; top: 480px; width: 500px; height: 640px; border-radius: 36px; background: linear-gradient(180deg, #2a2457, #120f29); border: 4px solid rgba(167, 139, 250, 0.5); display: flex; align-items: center; justify-content: center; }
+      #player svg { display: block; width: 130px; height: 130px; }
+      #seek { position: absolute; left: 190px; top: 1180px; width: 700px; height: 26px; border-radius: 13px; background: rgba(167, 139, 250, 0.25); direction: ltr; overflow: hidden; }
+      #seek-fill { width: 100%; height: 100%; background: linear-gradient(90deg, #8b5cf6, #22d3ee); transform-origin: 0 50%; }
+      #note-dot { position: absolute; left: 597px; top: 1168px; width: 50px; height: 50px; border-radius: 50%; background: #fbbf24; border: 6px solid #0b0a1a; }
+      #bubble { position: absolute; left: 190px; top: 1260px; width: 700px; height: 130px; border-radius: 28px; background: rgba(24, 20, 52, 0.92); border: 2px solid rgba(167, 139, 250, 0.4); border-right: 14px solid #fbbf24; display: flex; align-items: center; justify-content: space-between; padding: 0 36px; font-weight: 800; font-size: 44px; }
+      #fixed { display: block; padding: 8px 26px; border-radius: 40px; background: #4ade80; color: #052e16; font-weight: 900; font-size: 36px; }
+      #versions { position: absolute; left: 190px; top: 1440px; width: 700px; height: 110px; display: flex; align-items: center; justify-content: center; gap: 30px; }
+      .ver { display: block; padding: 14px 40px; border-radius: 55px; font-weight: 900; font-size: 46px; background: rgba(24, 20, 52, 0.92); border: 2px solid rgba(167, 139, 250, 0.5); }
+      #v2 { background: #4ade80; color: #052e16; border-color: #4ade80; }
+      #ver-arrow { display: block; width: 90px; height: 60px; }
+      #ver-arrow svg { display: block; width: 100%; height: 100%; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="21" data-width="1080" data-height="1920">
+      <div class="bg"></div>
+      <div id="glow-v" class="glow"></div>
+      <div id="glow-c" class="glow"></div>
+
+      <section id="s1" class="clip scene" data-start="0" data-duration="3" data-track-index="1" data-room-label="טייק אחד ארוך">
+        <h1 id="s1-title" class="title">צילמתם טייק</h1>
+        <div id="phone"><svg viewBox="0 0 360 640" preserveAspectRatio="xMidYMid slice"><circle cx="180" cy="270" r="80" fill="#8b7fd6" /><path d="M24 640c0-160 70-240 156-240s156 80 156 240z" fill="#8b7fd6" /></svg></div>
+        <div id="rec"><span id="rec-dot"></span><span>REC</span></div>
+        <div id="take-bar"></div>
+        <div id="take-label">43 שניות, קטע אחד</div>
+      </section>
+
+      <section id="s2" class="clip scene" data-start="3" data-duration="6" data-track-index="1" data-room-label="הטייק נחתך לרעיונות">
+        <h1 id="s2-title" class="title">מפרקים לרעיונות</h1>
+        <div id="parts">
+          <div id="p1" class="part">1</div><div id="p2" class="part c wide">2</div><div id="p3" class="part g">3</div><div id="p4" class="part a">4</div><div id="p5" class="part p wide">5</div>
+        </div>
+        <div id="sub2" class="sub">לכל רעיון, סקיצה קטנה שזזה</div>
+        <div id="mini1" class="mini"><div id="m1-dot"></div></div>
+        <div id="mini2" class="mini"><div id="m2-a" class="m2-bar"></div><div id="m2-b" class="m2-bar"></div><div id="m2-c" class="m2-bar"></div></div>
+        <div id="mini3" class="mini"><div id="m3-a" class="m3-line"></div><div id="m3-b" class="m3-line"></div><div id="m3-c" class="m3-line"></div></div>
+      </section>
+
+      <section id="s3" class="clip scene" data-start="9" data-duration="3" data-track-index="1" data-room-label="מאשרים או מעירים">
+        <h1 id="s3-title" class="title">אתם מחליטים</h1>
+        <div id="approve" class="choice"><div class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="#052e16" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5" /></svg></div><b>מאשר</b></div>
+        <div id="comment" class="choice"><div class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="#2a1a02" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l4-1L19 8l-3-3L5 16z" /></svg></div><div><b>הערה</b><span id="comment-text">אפשר רכבת במקום מכונית?</span></div></div>
+      </section>
+
+      <section id="s4" class="clip scene" data-start="12" data-duration="2" data-track-index="1" data-room-label="רק אז בונים">
+        <h1 id="build-title" class="title">רק אז בונים</h1>
+        <div id="build-track"><div id="build-fill"></div></div>
+      </section>
+
+      <section id="s5" class="clip scene" data-start="14" data-duration="7" data-track-index="1" data-room-label="הערה על רגע, וגרסה חדשה">
+        <h1 id="s5-title" class="title">צופים ומעירים</h1>
+        <div id="player"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="#f5f3ff" /></svg></div>
+        <div id="seek"><div id="seek-fill"></div></div>
+        <div id="note-dot"></div>
+        <div id="bubble"><span>הכותרת נחתכת בצד</span><span id="fixed">תוקן</span></div>
+        <div id="versions"><span id="v1" class="ver">גרסה 1</span><span id="ver-arrow"><svg viewBox="0 0 30 20" fill="none" stroke="#fbbf24" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M28 10H3M10 3l-7 7 7 7" /></svg></span><span id="v2" class="ver">גרסה 2</span></div>
+      </section>
+
+      <div id="caption-1" class="clip caption" data-start="0.2" data-duration="2.7" data-track-index="3"><span id="cap-1">צילמתם טייק, ועכשיו צריך להפוך אותו לסרטון.</span></div>
+      <div id="caption-2" class="clip caption" data-start="3.1" data-duration="3.3" data-track-index="3"><span id="cap-2">לפני שבונים משהו, מפרקים את מה שאמרתם לרעיונות.</span></div>
+      <div id="caption-3" class="clip caption" data-start="6.5" data-duration="2.4" data-track-index="3"><span id="cap-3">כל רעיון מקבל סקיצה קטנה שזזה.</span></div>
+      <div id="caption-4" class="clip caption" data-start="9.1" data-duration="2.8" data-track-index="3"><span id="cap-4">אתם מאשרים, או כותבים מה לשנות.</span></div>
+      <div id="caption-5" class="clip caption" data-start="12.1" data-duration="1.8" data-track-index="3"><span id="cap-5">רק אז נבנה הסרטון.</span></div>
+      <div id="caption-6" class="clip caption" data-start="14.1" data-duration="3.8" data-track-index="3"><span id="cap-6">צופים, עוצרים ברגע שלא מתאים, וכותבים הערה.</span></div>
+      <div id="caption-7" class="clip caption" data-start="18" data-duration="2.9" data-track-index="3"><span id="cap-7">Claude מתקן ומוציא גרסה חדשה.</span></div>
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      const pop = (sel, at, d = 0.5) => tl.fromTo(sel, { opacity: 0, scale: 0.7 }, { opacity: 1, scale: 1, duration: d, ease: "back.out(1.6)" }, at);
+      const rise = (sel, at, d = 0.6) => tl.fromTo(sel, { opacity: 0, y: 60 }, { opacity: 1, y: 0, duration: d, ease: "power3.out" }, at);
+
+      // the backdrop drifts for the whole video, so no stretch of it is a frozen frame
+      tl.fromTo("#glow-v", { x: 0, y: 0 }, { x: 260, y: 220, duration: 21, ease: "sine.inOut" }, 0);
+      tl.fromTo("#glow-c", { x: 0, y: 0 }, { x: -300, y: -260, duration: 21, ease: "sine.inOut" }, 0);
+
+      // captions: each fades in with its sentence
+      for (const [i, at] of [0.2, 3.1, 6.5, 9.1, 12.1, 14.1, 18].entries()) tl.fromTo("#cap-" + (i + 1), { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.3, ease: "power2.out" }, at);
+
+      // 1 · the take
+      rise("#s1-title", 0.15);
+      pop("#phone", 0.35, 0.6);
+      tl.fromTo("#rec", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 0.8);
+      tl.fromTo("#rec-dot", { opacity: 1 }, { opacity: 0.2, duration: 0.4, repeat: 3, yoyo: true }, 1.1);
+      tl.fromTo("#take-bar", { scaleX: 0 }, { scaleX: 1, duration: 1.1, ease: "power2.inOut" }, 1.0);
+      tl.fromTo("#take-label", { opacity: 0 }, { opacity: 1, duration: 0.4 }, 1.9);
+
+      // 2 · cut into ideas, then a sketch for each
+      rise("#s2-title", 3.1);
+      tl.fromTo(".part", { opacity: 0, scaleY: 0.2 }, { opacity: 1, scaleY: 1, duration: 0.45, ease: "back.out(1.8)", stagger: 0.16 }, 3.5);
+      rise("#sub2", 6.5, 0.5);
+      pop("#mini1", 6.7); pop("#mini2", 6.95); pop("#mini3", 7.2);
+      tl.fromTo("#m1-dot", { scale: 0.4 }, { scale: 1.25, duration: 0.7, repeat: 2, yoyo: true, ease: "sine.inOut" }, 6.9);
+      tl.fromTo(".m2-bar", { scaleY: 0.15 }, { scaleY: 1, duration: 0.6, stagger: 0.18, ease: "power2.out" }, 7.2);
+      tl.fromTo(".m3-line", { scaleX: 0 }, { scaleX: 1, duration: 0.5, stagger: 0.22, ease: "power2.out" }, 7.5);
+
+      // 3 · approve or comment
+      rise("#s3-title", 9.1);
+      tl.fromTo("#approve", { opacity: 0, x: 120 }, { opacity: 1, x: 0, duration: 0.5, ease: "power3.out" }, 9.4);
+      tl.fromTo("#comment", { opacity: 0, x: 120 }, { opacity: 1, x: 0, duration: 0.5, ease: "power3.out" }, 9.8);
+      tl.fromTo("#comment-text", { clipPath: "inset(0 0 0 100%)" }, { clipPath: "inset(0 0 0 0%)", duration: 0.9, ease: "none" }, 10.3);
+
+      // 4 · only then we build
+      tl.fromTo("#build-title", { opacity: 0, scale: 0.8 }, { opacity: 1, scale: 1, duration: 0.5, ease: "back.out(1.5)" }, 12.1); // room: zoom "הכותרת קופצת פנימה"
+      tl.fromTo("#build-fill", { scaleX: 0 }, { scaleX: 1, duration: 1.4, ease: "power1.inOut" }, 12.4);
+
+      // 5 · watch, stop, comment, next version
+      rise("#s5-title", 14.1);
+      pop("#player", 14.3, 0.6);
+      tl.fromTo("#seek", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 14.6);
+      tl.fromTo("#seek-fill", { scaleX: 0 }, { scaleX: 0.62, duration: 1.6, ease: "none" }, 14.7);
+      pop("#note-dot", 16.4, 0.4);
+      tl.fromTo("#bubble", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 16.7);
+      tl.fromTo("#fixed", { opacity: 0, scale: 0.5 }, { opacity: 1, scale: 1, duration: 0.4, ease: "back.out(2)" }, 19.5);
+      pop("#v1", 18.1, 0.4);
+      tl.fromTo("#ver-arrow", { opacity: 0, x: 40 }, { opacity: 1, x: 0, duration: 0.4, ease: "power2.out" }, 18.5);
+      pop("#v2", 18.9, 0.45);
+      tl.fromTo("#seek-fill", { scaleX: 0.62 }, { scaleX: 1, duration: 1.2, ease: "none", immediateRender: false }, 19.7);
+
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>

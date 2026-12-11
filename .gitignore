@@ -1,0 +1,7 @@
+.DS_Store
+raw/*
+!raw/.gitkeep
+exports/*
+!exports/.gitkeep
+projects/*
+!projects/room-demo/

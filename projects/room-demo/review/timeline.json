@@ -1,0 +1,247 @@
+{
+ "project": "room-demo",
+ "source": "index.html",
+ "generated": "2026-12-08T06:21:23.466Z",
+ "fps": 30,
+ "width": 1080,
+ "height": 1920,
+ "duration": 21,
+ "tracks": [
+  {
+   "id": "scenes",
+   "label": "סצנות"
+  },
+  {
+   "id": "captions",
+   "label": "כתוביות"
+  },
+  {
+   "id": "graphics",
+   "label": "כותרות וגרפיקה"
+  },
+  {
+   "id": "media",
+   "label": "וידאו ותמונות"
+  },
+  {
+   "id": "voice",
+   "label": "קול"
+  },
+  {
+   "id": "sfx",
+   "label": "אפקטים קוליים"
+  },
+  {
+   "id": "music",
+   "label": "מוזיקה"
+  },
+  {
+   "id": "moves",
+   "label": "מעברים וזומים"
+  }
+ ],
+ "moveKinds": {
+  "transition": "מעבר",
+  "zoom": "זום",
+  "camera": "תנועת מצלמה"
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "label": "טייק אחד ארוך",
+   "start": 0,
+   "duration": 3,
+   "color": "#FFD23F",
+   "file": "index.html",
+   "line": 83
+  },
+  {
+   "id": "s2",
+   "label": "הטייק נחתך לרעיונות",
+   "start": 3,
+   "duration": 6,
+   "color": "#3FD7C6",
+   "file": "index.html",
+   "line": 91
+  },
+  {
+   "id": "s3",
+   "label": "מאשרים או מעירים",
+   "start": 9,
+   "duration": 3,
+   "color": "#FF7A59",
+   "file": "index.html",
+   "line": 102
+  },
+  {
+   "id": "s4",
+   "label": "רק אז בונים",
+   "start": 12,
+   "duration": 2,
+   "color": "#8E9BFF",
+   "file": "index.html",
+   "line": 108
+  },
+  {
+   "id": "s5",
+   "label": "הערה על רגע, וגרסה חדשה",
+   "start": 14,
+   "duration": 7,
+   "color": "#FF5FA2",
+   "file": "index.html",
+   "line": 113
+  }
+ ],
+ "items": [
+  {
+   "id": "s1",
+   "track": "scenes",
+   "kind": "element",
+   "label": "טייק אחד ארוך",
+   "start": 0,
+   "duration": 3,
+   "file": "index.html",
+   "line": 83,
+   "trackIndex": 1,
+   "color": "#FFD23F"
+  },
+  {
+   "id": "caption-1",
+   "track": "captions",
+   "kind": "element",
+   "label": "צילמתם טייק, ועכשיו צריך להפוך …",
+   "start": 0.2,
+   "duration": 2.7,
+   "file": "index.html",
+   "line": 122,
+   "trackIndex": 3
+  },
+  {
+   "id": "s2",
+   "track": "scenes",
+   "kind": "element",
+   "label": "הטייק נחתך לרעיונות",
+   "start": 3,
+   "duration": 6,
+   "file": "index.html",
+   "line": 91,
+   "trackIndex": 1,
+   "color": "#3FD7C6"
+  },
+  {
+   "id": "caption-2",
+   "track": "captions",
+   "kind": "element",
+   "label": "לפני שבונים משהו, מפרקים את מה …",
+   "start": 3.1,
+   "duration": 3.3,
+   "file": "index.html",
+   "line": 123,
+   "trackIndex": 3
+  },
+  {
+   "id": "caption-3",
+   "track": "captions",
+   "kind": "element",
+   "label": "כל רעיון מקבל סקיצה קטנה שזזה.",
+   "start": 6.5,
+   "duration": 2.4,
+   "file": "index.html",
+   "line": 124,
+   "trackIndex": 3
+  },
+  {
+   "id": "s3",
+   "track": "scenes",
+   "kind": "element",
+   "label": "מאשרים או מעירים",
+   "start": 9,
+   "duration": 3,
+   "file": "index.html",
+   "line": 102,
+   "trackIndex": 1,
+   "color": "#FF7A59"
+  },
+  {
+   "id": "caption-4",
+   "track": "captions",
+   "kind": "element",
+   "label": "אתם מאשרים, או כותבים מה לשנות.",
+   "start": 9.1,
+   "duration": 2.8,
+   "file": "index.html",
+   "line": 125,
+   "trackIndex": 3
+  },
+  {
+   "id": "s4",
+   "track": "scenes",
+   "kind": "element",
+   "label": "רק אז בונים",
+   "start": 12,
+   "duration": 2,
+   "file": "index.html",
+   "line": 108,
+   "trackIndex": 1,
+   "color": "#8E9BFF"
+  },
+  {
+   "id": "caption-5",
+   "track": "captions",
+   "kind": "element",
+   "label": "רק אז נבנה הסרטון.",
+   "start": 12.1,
+   "duration": 1.8,
+   "file": "index.html",
+   "line": 126,
+   "trackIndex": 3
+  },
+  {
+   "id": "move-1",
+   "track": "moves",
+   "kind": "zoom",
+   "label": "הכותרת קופצת פנימה",
+   "start": 12.1,
+   "duration": 0.5,
+   "file": "index.html",
+   "line": 167,
+   "element": "build-title",
+   "target": "#build-title"
+  },
+  {
+   "id": "s5",
+   "track": "scenes",
+   "kind": "element",
+   "label": "הערה על רגע, וגרסה חדשה",
+   "start": 14,
+   "duration": 7,
+   "file": "index.html",
+   "line": 113,
+   "trackIndex": 1,
+   "color": "#FF5FA2"
+  },
+  {
+   "id": "caption-6",
+   "track": "captions",
+   "kind": "element",
+   "label": "צופים, עוצרים ברגע שלא מתאים, ו…",
+   "start": 14.1,
+   "duration": 3.8,
+   "file": "index.html",
+   "line": 127,
+   "trackIndex": 3
+  },
+  {
+   "id": "caption-7",
+   "track": "captions",
+   "kind": "element",
+   "label": "Claude מתקן ומוציא גרסה חדשה.",
+   "start": 18,
+   "duration": 2.9,
+   "file": "index.html",
+   "line": 128,
+   "trackIndex": 3
+  }
+ ],
+ "warnings": []
+}

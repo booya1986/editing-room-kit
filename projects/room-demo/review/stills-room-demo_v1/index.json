@@ -1,0 +1,48 @@
+{
+ "project": "room-demo",
+ "version": "room-demo_v1",
+ "render": "renders/room-demo_v1.mp4",
+ "generated": "2026-12-08T06:21:24.174Z",
+ "stills": [
+  {
+   "scene": "s1",
+   "label": "טייק אחד ארוך",
+   "start": 0,
+   "t": 0.5,
+   "color": "#FFD23F",
+   "file": "scene-01.jpg"
+  },
+  {
+   "scene": "s2",
+   "label": "הטייק נחתך לרעיונות",
+   "start": 3,
+   "t": 3.5,
+   "color": "#3FD7C6",
+   "file": "scene-02.jpg"
+  },
+  {
+   "scene": "s3",
+   "label": "מאשרים או מעירים",
+   "start": 9,
+   "t": 9.5,
+   "color": "#FF7A59",
+   "file": "scene-03.jpg"
+  },
+  {
+   "scene": "s4",
+   "label": "רק אז בונים",
+   "start": 12,
+   "t": 12.5,
+   "color": "#8E9BFF",
+   "file": "scene-04.jpg"
+  },
+  {
+   "scene": "s5",
+   "label": "הערה על רגע, וגרסה חדשה",
+   "start": 14,
+   "t": 14.5,
+   "color": "#FF5FA2",
+   "file": "scene-05.jpg"
+  }
+ ]
+}

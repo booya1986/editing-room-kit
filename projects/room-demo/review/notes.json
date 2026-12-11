@@ -1,0 +1,40 @@
+{
+ "project": "room-demo",
+ "versions": {
+  "room-demo_v1": {
+   "render": "renders/room-demo_v1.mp4",
+   "updated": "2026-12-08T06:22:33.192Z",
+   "notes": [
+    {
+     "id": "e194jf4p",
+     "t": 12.1,
+     "time": "00:12.10",
+     "frame": 363,
+     "scene": "רק אז בונים",
+     "track": "",
+     "trackLabel": "",
+     "element": "",
+     "elementLabel": "",
+     "file": "index.html",
+     "line": 108,
+     "text": "הערה לדוגמה. הסצנה הזו קצרה מדי, תן לה עוד שנייה. אפשר למחוק את ההערה.",
+     "status": "open",
+     "created": "2026-12-08T06:22:33.188Z",
+     "updated": "2026-12-08T06:22:33.188Z"
+    }
+   ]
+  }
+ },
+ "updated": "2026-12-08T06:22:33.192Z",
+ "storyboard": {
+  "updated": "2026-12-08T06:21:59.073Z",
+  "approved": [
+   "c01",
+   "c02",
+   "c03",
+   "c04",
+   "c05"
+  ],
+  "notes": []
+ }
+}

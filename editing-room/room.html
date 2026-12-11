@@ -1,0 +1,735 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>חדר עריכה</title>
+<style>
+/* One page, two steps: 1 storyboard (before building, one card per visual idea, each with a live sketch) and 2 after the edit
+   (version summary, video, layered timeline, your notes, the editor's notes, the beat map).
+   Look: dark indigo-black, violet as the main color, a violet→cyan→green
+   gradient on progress, cards with a colored stripe on the start side, pill chips. Green means approved or fixed. Change the tokens to rebrand.
+   Shapes: controls 8px, cards 12px, chips and tabs pill. Motion: feedback only, under 250ms, strong ease-out, none on keyboard actions. */
+@font-face{font-family:"Noto Sans Hebrew";font-weight:300 900;font-display:swap;src:url(/fonts/NotoSansHebrew-hebrew.woff2) format("woff2");unicode-range:U+0590-05FF,U+FB1D-FB4F}
+@font-face{font-family:"Noto Sans Hebrew";font-weight:300 900;font-display:swap;src:url(/fonts/NotoSansHebrew-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F}
+:root{--bg:#0a0918;--panel:#141228;--raised:#1b1836;--sunk:#0f0d21;--line:#2b2752;--fg:#f2f0ff;--muted:#a39fc8;
+--brand:#8b5cf6;--brand-hi:#a78bfa;--brand-ink:#fff;--brand-text:#c4b5fd;--brand-soft:#1e1942;--brand-line:#4a3c96;
+--ok:#4ade80;--ok-soft:#0f2419;--ok-line:#22583a;--c:#22d3ee;--a:#fbbf24;--p:#f472b6;--open:#f87171;--done:#4ade80;
+--grad:linear-gradient(270deg,#8b5cf6,#22d3ee 60%,#4ade80);
+--ease:cubic-bezier(.23,1,.32,1);--font:"Noto Sans Hebrew","Arial Hebrew",Arial,sans-serif;--shadow:0 1px 2px rgba(0,0,0,.5),0 8px 24px rgba(0,0,0,.35);color-scheme:dark}
+*{box-sizing:border-box}
+[hidden],#notices:empty{display:none!important}
+::selection{background:var(--brand);color:var(--brand-ink)}
+html{scrollbar-color:var(--line) transparent;accent-color:var(--brand);background:var(--bg)}
+body{margin:0;min-height:100dvh;background:radial-gradient(900px 420px at 85% -120px,rgba(139,92,246,.22),transparent 70%),radial-gradient(700px 360px at 0% 0%,rgba(34,211,238,.08),transparent 70%),var(--bg) no-repeat;color:var(--fg);font-family:var(--font);font-size:15px;line-height:1.55;direction:rtl;caret-color:var(--brand);-webkit-font-smoothing:antialiased}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--muted);background:var(--raised);border:1px solid var(--line);border-radius:99px;padding:3px 10px;white-space:nowrap}
+.chip.v{color:var(--brand-text);background:var(--brand-soft);border-color:var(--brand-line)}
+.wrap{max-width:1680px;margin:0 auto;padding:16px 20px 20px;display:grid;gap:16px}
+button,select,textarea{font:inherit;color:var(--fg)}
+button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;border-radius:8px;border:1px solid var(--line);background:var(--panel);padding:6px 12px;cursor:pointer;white-space:nowrap;transition:transform 160ms var(--ease),background-color 150ms ease,border-color 150ms ease,color 150ms ease}
+button:active{transform:scale(.97)}
+@media (hover:hover) and (pointer:fine){button:hover{border-color:var(--muted)}button.primary:hover{background:var(--brand-hi);border-color:var(--brand-hi)}button.ghost:hover{color:var(--fg);background:var(--raised)}}
+button:focus-visible,textarea:focus-visible,select:focus-visible,.still-btn:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+button.primary{background:var(--brand);border-color:var(--brand);color:var(--brand-ink);font-weight:800}
+button.ghost{border-color:transparent;background:transparent;color:var(--muted);min-height:30px;padding:4px 8px;font-size:13px}
+button.icon{width:36px;padding:0}
+select{appearance:none;-webkit-appearance:none;min-height:36px;border-radius:8px;border:1px solid var(--line);background:var(--panel) no-repeat left 10px center/12px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a39fc8' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");padding:6px 12px 6px 30px;font-weight:700;max-width:100%;cursor:pointer}
+textarea{width:100%;min-height:84px;resize:vertical;border-radius:8px;border:1px solid var(--line);background:var(--bg);padding:10px 12px;line-height:1.55}
+textarea::placeholder{color:var(--muted)}
+svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.muted{color:var(--muted)}
+.tcs{font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.count{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:99px;background:var(--open);color:#fff;font-size:12px;font-weight:800}
+
+/* header: brand, which video, which step, save state. Sticky so the step switch is always one tap away */
+header{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.bar-top{max-width:1680px;margin:0 auto;padding:10px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
+.brand{display:flex;align-items:center;gap:6px}
+h1{margin:0;font-size:18px;font-weight:800;white-space:nowrap}
+.pick{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:14px;min-width:0}
+.pick select{min-width:0}
+.steps{position:relative;display:grid;grid-template-columns:1fr 1fr;padding:3px;background:var(--sunk);border-radius:99px;margin-inline-start:auto}
+.steps::before{content:"";position:absolute;inset-block:3px;inset-inline-start:3px;width:calc(50% - 3px);border-radius:99px;background:var(--panel);box-shadow:var(--shadow);transition:transform 220ms var(--ease)}
+.steps[data-on="rv"]::before{transform:translateX(-100%)}
+.steps button{position:relative;border:0;background:transparent;border-radius:99px;min-height:34px;padding:4px 16px;font-weight:700;color:var(--muted);gap:8px}
+.steps button:active{transform:none}
+.steps button[aria-selected="true"]{color:var(--fg)}
+.steps svg.i{width:16px;height:16px;transition:color 200ms ease}
+.steps button[aria-selected="true"] svg.i{color:var(--brand-text)}
+.saved{display:inline-flex;align-items:center;gap:5px;font-size:13px;color:var(--muted);min-width:0}
+.saved.ok{color:var(--ok)}
+.saved.bad{color:var(--open);font-weight:700}
+.saved svg.i{width:15px;height:15px;stroke-width:2.25}
+
+/* notices, empty and loading states */
+.notice{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap}
+.notice > svg.i{color:#d97706;margin-top:2px}
+.notice span{flex:1 1 300px}
+.notice details{flex-basis:100%;font-size:12px;color:var(--muted)}
+.notice pre{white-space:pre-wrap;direction:ltr;text-align:left;margin:4px 0 0}
+.empty{display:grid;justify-items:center;text-align:center;gap:8px;padding:44px 20px;background:var(--panel);border:1px dashed var(--line);border-radius:12px}
+.empty .ico{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:var(--brand-soft);color:var(--brand-text)}
+.empty .ico svg.i{width:24px;height:24px}
+.empty b{font-size:17px}
+.empty p{margin:0;color:var(--muted);max-width:52ch}
+.empty.small{padding:24px 14px;gap:6px}
+.empty.small .ico{width:38px;height:38px}
+.empty.small b{font-size:15px}
+.sk{background:var(--sunk);border-radius:12px}
+@media (prefers-reduced-motion:no-preference){.sk{animation:pulse 1.4s ease-in-out infinite}}
+@keyframes pulse{50%{opacity:.55}}
+.skel{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:20px}
+.skel .sk.v{height:min(64vh,560px)}
+.skel .sk.s{height:260px}
+@media (max-width:900px){.skel{grid-template-columns:minmax(0,1fr)}}
+
+/* notes, shared by both steps: text first, then small actions */
+.note{position:relative;border:1px solid var(--line);border-inline-start:3px solid var(--brand);border-radius:12px;padding:10px 12px;display:grid;gap:4px;background:var(--raised);transition:border-color 150ms ease}
+.note .meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.note .t{font-weight:800;color:var(--brand-text);background:none;border:0;min-height:0;padding:0;gap:4px}
+.note .t svg.i{width:13px;height:13px;stroke-width:2.25}
+.note .txt{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.note .acts{display:flex;gap:2px;margin-inline-start:-8px;flex-wrap:wrap}
+.note.done{background:var(--sunk);border-color:transparent;border-inline-start-color:var(--ok-line)}
+.note.done .txt{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--line)}
+.note .donechip{color:var(--done);font-weight:700;display:inline-flex;align-items:center;gap:3px}
+.note .donechip svg.i{width:13px;height:13px;stroke-width:2.5}
+.note .edit{display:grid;gap:8px}
+.note .edit textarea{min-height:64px}
+.toast{position:fixed;bottom:20px;inset-inline-start:50%;translate:50% 0;z-index:50;display:flex;align-items:center;gap:12px;background:var(--fg);color:var(--bg);border-radius:12px;padding:8px 8px 8px 16px;box-shadow:var(--shadow);font-size:14px;transition:opacity 200ms var(--ease),transform 200ms var(--ease)}
+.toast button{background:transparent;border-color:color-mix(in srgb,var(--bg) 35%,transparent);color:var(--bg);min-height:32px}
+@starting-style{.toast{opacity:0;transform:translateY(12px)}}
+
+/* step 1 · storyboard: one card per visual idea. The live sketch on one side, the idea and its sentences on the other */
+.sb{display:grid;gap:16px}
+.sbhead h2{margin:0;font-size:20px;font-weight:800}
+.sbhead p{margin:4px 0 0;color:var(--muted);max-width:66ch}
+.sbbar{height:4px;border-radius:99px;background:var(--line);overflow:hidden;max-width:420px;margin-top:10px}
+.sbbar i{display:block;height:100%;background:var(--grad);border-radius:99px;transition:width 300ms var(--ease)}
+.beats{display:grid;gap:14px;list-style:none;margin:0;padding:0;align-items:start}
+@media (min-width:1240px){.beats:not(.wide){grid-template-columns:repeat(auto-fill,minmax(600px,1fr))}.beats.wide{max-width:1240px}}
+.beat{display:grid;grid-template-columns:minmax(0,230px) minmax(0,1fr);gap:20px;background:var(--panel);border:1px solid var(--line);border-inline-start:3px solid var(--brand);border-radius:12px;padding:16px;transition:background-color 200ms ease,border-color 200ms ease}
+.beat.wide{grid-template-columns:minmax(0,380px) minmax(0,1fr)}
+.beat.ok{background:var(--ok-soft);border-color:var(--ok-line);border-inline-start-color:var(--ok)}
+.frame{position:relative;overflow:hidden;border-radius:10px;background:#0f0d21;align-self:start;box-shadow:0 0 0 1px var(--line),0 10px 30px rgba(0,0,0,.4)}
+.frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;pointer-events:none;background:#0b0a1a}
+.frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.frame .ph{position:absolute;inset:auto 0 0 0;padding:28px 8px 8px;text-align:center;color:#d8d4f5;font-size:12px;font-weight:700;background:linear-gradient(transparent,rgba(0,0,0,.8))}
+.bbody{display:grid;gap:12px;align-content:start;min-width:0}
+.bhead{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.num{font-weight:800;font-size:13px;color:var(--brand-text)}
+.btime{color:var(--muted);font-size:13px}
+.btitle{margin:0;font-size:19px;font-weight:800;line-height:1.35}
+.idea{margin:0;font-size:15px;line-height:1.6;max-width:62ch}
+.lines{list-style:none;margin:0;padding:0;display:grid;gap:4px;border-inline-start:2px solid var(--line);padding-inline-start:12px}
+.lines li{display:flex;gap:10px;align-items:baseline;color:var(--muted);font-size:14px}
+.lines li q{color:var(--fg);quotes:none}
+.lines .tcs{font-size:12px;flex:none}
+dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 16px;margin:0;max-width:68ch}
+dt{color:var(--muted);font-size:13px;font-weight:600;padding-top:1px;white-space:nowrap}
+dd{margin:0}
+.approve[aria-pressed="true"]{background:var(--ok-soft);border-color:var(--ok-line);color:var(--ok)}
+.bnotes{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.composer{display:grid;gap:8px}
+@starting-style{.composer{opacity:0;transform:translateY(-4px)}}
+.composer{transition:opacity 180ms var(--ease),transform 180ms var(--ease)}
+
+/* step 2 · after the edit */
+.desk{display:grid;grid-template-columns:minmax(0,1fr) 380px;grid-template-rows:auto max(520px,calc(100dvh - 61px - 200px)) auto;grid-template-areas:"head side" "viewer side" "tl tl";gap:12px 20px} /* the video gets the window's height, the timeline sits under it */
+/* what this version is: Claude's summary from review/editor.json and a row of stat chips */
+.vhead{grid-area:head;display:grid;gap:8px;min-width:0}
+.vhead h2{margin:0;font-size:18px;font-weight:800;display:flex;align-items:center;gap:8px}
+.vhead h2 .chip{font-size:12px}
+.vhead p{margin:0;color:var(--muted);max-width:90ch;font-size:14px}
+.viewer{grid-area:viewer;min-height:0;background:var(--sunk);border:1px solid var(--line);border-radius:12px;padding:14px;overflow:hidden}
+.player{height:100%;min-height:0;display:flex;flex-direction:column;align-items:center;gap:12px}
+video{display:block;flex:1 1 0;min-height:0;width:auto;max-width:100%;aspect-ratio:9/16;object-fit:contain;background:#0b0a1a;border-radius:12px;box-shadow:0 0 0 1px var(--line),0 12px 40px rgba(139,92,246,.18);cursor:pointer}
+.scrub{flex:none;display:grid;gap:10px;width:max(var(--sw,100%),380px);max-width:100%}
+/* the bar is cut into chunks, one per scene (or per storyboard idea before there is a timeline). The played part of each chunk
+   shows its slice of one violet → cyan → lime → yellow gradient that runs across the whole bar */
+.sbar{position:relative;height:12px;cursor:pointer;touch-action:none;margin-top:6px}
+.sseg{position:absolute;inset-block:0;border-radius:4px;overflow:hidden;background:#1f1b3d;box-shadow:inset 0 0 0 1px var(--line);pointer-events:none}
+.sseg i{position:absolute;inset-block:0;right:0;width:0;background:linear-gradient(270deg,#7c3aed,#6366f1 22%,#22d3ee 52%,#a3e635 80%,#facc15) no-repeat;background-size:var(--bw,100px) 100%;background-position:right calc(-1 * var(--off,0px)) top}
+.sdots{position:absolute;inset:0;pointer-events:none}
+.sdot{position:absolute;top:-10px;width:8px;height:8px;margin-right:-4px;border-radius:50%;background:var(--open);box-shadow:0 0 0 2px var(--sunk)}
+.sdot.done{background:var(--done)}
+.sknob{position:absolute;top:-6px;bottom:-6px;width:4px;margin-right:-2px;border-radius:3px;background:#fff;box-shadow:0 0 12px rgba(255,255,255,.75);pointer-events:none}
+.sinfo{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:13px;color:var(--muted);min-width:0}
+.snow{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.snow b{color:var(--fg)}
+.sinfo .tcs{flex:none}
+.sctrl{display:flex;gap:8px;align-items:center}
+#b-play{min-width:92px;font-weight:700;background:var(--raised)}
+button.primary.cta{flex:1;min-height:40px;border:0;border-radius:10px;color:#fff;background:linear-gradient(270deg,#7c3aed,#4f46e5 45%,#06b6d4);box-shadow:0 6px 20px rgba(99,102,241,.35)}
+@media (hover:hover) and (pointer:fine){button.primary.cta:hover{background:linear-gradient(270deg,#8b5cf6,#6366f1 45%,#22d3ee)}}
+.skeys{display:flex;flex-wrap:wrap;gap:6px;font-size:12px;color:var(--muted)}
+.skeys span{display:inline-flex;align-items:center;gap:4px;background:var(--raised);border:1px solid var(--line);border-radius:6px;padding:2px 8px}
+.tlbox{grid-area:tl;display:grid;gap:6px;min-width:0}
+.sp{flex:1}
+kbd{font-family:inherit;font-size:11px;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 5px;background:var(--panel)}
+/* the layered timeline: a chunk for every scene on top, then one named row per kind (captions, titles, media, voice, sound effects, music, moves).
+   Time runs right to left like the text, a faint line at every cut runs through all the rows */
+.tl{--lh:132px;position:relative;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;user-select:none}
+.lane{display:grid;grid-template-columns:var(--lh) 1fr;border-top:1px solid var(--line)}
+.lane:first-child{border-top:0}
+.lhead{display:flex;align-items:center;gap:8px;padding:0 12px;color:var(--muted);background:var(--sunk);border-inline-end:1px solid var(--line);font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden}
+.lhead svg.i{width:15px;height:15px;color:var(--k,var(--muted))}
+.area{position:relative;cursor:pointer;touch-action:none;min-height:28px}
+.ruler .area{height:22px}
+.tick{position:absolute;top:3px;transform:translateX(50%);font-size:10px;color:var(--muted)}
+.scenes .area{height:64px}
+.seg{position:absolute;top:5px;bottom:5px;border-radius:7px;overflow:hidden;background:#221e44 center/cover no-repeat;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);transition:box-shadow 150ms ease}
+.seg.on{box-shadow:inset 0 0 0 2px #fff,0 0 14px rgba(167,139,250,.45)}
+.seg span{position:absolute;inset:auto 0 0 0;padding:14px 7px 5px;font-size:11px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:linear-gradient(transparent,rgba(10,9,24,.85))}
+.seg b{position:absolute;inset-block:auto 0;right:0;height:3px;width:0;background:var(--grad)}
+.item{position:absolute;height:20px;border-radius:5px;font-size:11px;font-weight:700;color:#111;padding:1px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:4px;display:flex;align-items:center;gap:3px;box-shadow:inset 0 -2px 0 rgba(0,0,0,.18)}
+.item svg.i{width:11px;height:11px;stroke-width:2.5}
+.item.short{justify-content:center;padding:0;min-width:18px}
+.item.sel{outline:2px solid var(--fg);outline-offset:1px}
+.cuts{position:absolute;inset:0;pointer-events:none;z-index:2}
+.cut{position:absolute;top:0;bottom:0;width:1px;background:var(--fg);opacity:.14}
+.play{position:absolute;top:0;bottom:0;width:2px;margin-right:-1px;background:var(--c);box-shadow:0 0 8px var(--c);pointer-events:none;z-index:4}
+.fill{position:absolute;inset-block:auto 0;right:0;height:3px;background:var(--grad);pointer-events:none}
+.mk{position:absolute;top:3px;width:14px;height:14px;margin-right:-7px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--open);border:2px solid var(--panel);cursor:pointer;z-index:5}
+.mk.done{background:var(--done)}
+/* notes panel */
+.side{grid-area:side;display:flex;flex-direction:column;gap:12px;min-width:0;height:0;min-height:100%;overflow:auto;overscroll-behavior:contain;margin-inline-end:-6px;padding-inline-end:6px}
+.box{display:grid;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+.sidehead{display:flex;align-items:center;gap:8px}
+.sidehead h2{margin:0;font-size:15px}
+.sidehead + .sub{margin:-6px 0 0;font-size:12px;color:var(--muted)}
+/* the editor's notes: what Claude changed, left alone, wants you to check, or fixed. A colored stripe per kind */
+.enotes,.bmap{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.enote{border:1px solid var(--line);border-inline-start:3px solid var(--k,var(--brand));border-radius:10px;padding:8px 12px;background:var(--raised);display:grid;gap:2px}
+.enote[data-t]{cursor:pointer}
+.enote b{font-size:14px}
+.enote p{margin:0;font-size:13px;color:var(--muted);white-space:pre-wrap}
+.enote .meta{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--muted)}
+.k-changed{--k:var(--brand)}.k-kept{--k:var(--ok)}.k-check{--k:var(--a)}.k-fixed{--k:var(--c)}
+/* the beat map: every scene with its time, click to jump, the one playing now is lit */
+.bmap button{width:100%;justify-content:flex-start;gap:10px;text-align:start;background:var(--raised);border-color:var(--line);border-inline-start:3px solid var(--line);min-height:40px;white-space:normal}
+.bmap button .tcs{font-weight:800;color:var(--brand-text);font-size:13px}
+.bmap button.on{border-inline-start-color:var(--c);background:var(--brand-soft);border-color:var(--brand-line)}
+.side .composer{background:var(--bg);border:1px solid var(--brand-line);border-radius:12px;padding:12px}
+.cwhen{font-size:13px;color:var(--muted)}
+.cwhen b{color:var(--fg)}
+.cel{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;color:var(--brand-text);background:var(--brand-soft);border:1px solid var(--brand-line);border-radius:99px;padding:2px 4px 2px 10px}
+.cel button{min-height:22px;width:22px;padding:0;border:0;border-radius:50%;background:transparent;color:inherit}
+.cel button svg.i{width:13px;height:13px;stroke-width:2.5}
+.notes{display:flex;flex-direction:column;gap:8px;margin:0;padding:0;list-style:none}
+.notes .note{cursor:pointer}
+@media (hover:hover) and (pointer:fine){.notes .note:hover{border-color:var(--muted)}}
+
+/* phone and tablet */
+@media (max-width:900px){
+  .desk{grid-template-columns:minmax(0,1fr);grid-template-rows:none;grid-template-areas:"head" "viewer" "tl" "side";height:auto}
+  .side{overflow:visible;margin:0;padding:0;height:auto;min-height:0}
+  .viewer{padding:0;background:none;border:0}
+  video{flex:none;height:min(64vh,640px)}
+  .scrub{width:100%}
+  .wrap{padding-bottom:72px}
+  #b-add{position:fixed;inset-inline:16px;bottom:16px;z-index:40;min-height:48px;font-size:16px}
+  .skeys{display:none}
+  .tl{--lh:40px}
+  .lhead{justify-content:center;padding:0}
+  .lhead span{display:none}
+}
+@media (max-width:640px){
+  header{position:relative}
+  .bar-top{padding:8px 12px;gap:8px}
+  .brand h1{font-size:16px}
+  .pick{order:3;flex:1 1 100%}
+  .pick select{flex:1}
+  .steps{order:4;flex:1 1 100%;margin:0}
+  .saved{margin-inline-start:auto}
+  .wrap{padding:14px 12px 64px}
+  .beat{grid-template-columns:minmax(0,1fr);gap:12px;padding:12px}
+  .beat .frame{max-width:240px;width:100%;justify-self:center}
+  .beat.wide{grid-template-columns:minmax(0,1fr)}
+  .btitle{font-size:17px}
+  dl{grid-template-columns:minmax(0,1fr);gap:0}
+  dt{padding-top:6px}
+  .bbody .row button{flex:1}
+  video{height:58vh}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-film" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 3v18M17 3v18M3 12h18M3 7.5h4M3 16.5h4M17 7.5h4M17 16.5h4"/></symbol>
+  <symbol id="i-type" viewBox="0 0 24 24"><path d="M4 7V4h16v3M9 20h6M12 4v16"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M19 10v1a7 7 0 0 1-14 0v-1M12 18v4"/></symbol>
+  <symbol id="i-sfx" viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></symbol>
+  <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></symbol>
+  <symbol id="i-cc" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M7 15h4M13 15h4M7 11h10"/></symbol>
+  <symbol id="i-moves" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.9 5.6L19.5 10.5l-5.6 1.9L12 18l-1.9-5.6L4.5 10.5l5.6-1.9Z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-pen" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></symbol>
+  <symbol id="i-prev" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M17 4 5 12l12 8Z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></symbol>
+  <symbol id="i-fb" viewBox="0 0 24 24"><path d="M17 6v12M7 6l8 6-8 6Z"/></symbol>
+  <symbol id="i-ff" viewBox="0 0 24 24"><path d="M7 6v12M17 6l-8 6 8 6Z"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z"/></symbol>
+  <symbol id="i-cards" viewBox="0 0 24 24"><rect x="3" y="4" width="7" height="12" rx="1.5"/><rect x="14" y="4" width="7" height="12" rx="1.5"/><path d="M3 20h18"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.7-.9l-.8-1.2A2 2 0 0 0 7.9 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></symbol>
+</svg>
+<header>
+  <div class="bar-top">
+    <div class="brand"><h1>חדר עריכה</h1></div>
+    <label class="pick" id="projBox" hidden><span>סרטון</span><select id="proj"></select></label>
+    <span class="saved" id="saved" role="status" aria-live="polite"></span>
+    <nav class="steps" id="steps" role="tablist" aria-label="שלב" hidden>
+      <button role="tab" data-m="sb" aria-selected="false"><svg class="i"><use href="#i-cards"/></svg>סטוריבורד</button>
+      <button role="tab" data-m="rv" aria-selected="false"><svg class="i"><use href="#i-film"/></svg>אחרי עריכה</button>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <div id="notices" class="row" style="display:grid;gap:10px"></div>
+  <div class="skel" id="loading" aria-label="טוען"><div class="sk v"></div><div class="sk s"></div></div>
+
+  <section id="sb" class="sb" hidden>
+    <div class="sbhead"><h2 id="sbTitle"></h2><p>Claude הפך כל קטע ממה שאמרתם לרעיון ויזואלי, ומראה אותו בסקיצה חיה. אשרו כל רעיון או כתבו מה לשנות. בונים את הסרטון רק אחרי שהכיוון סגור.</p><div class="sbbar"><i id="sbBar"></i></div></div>
+    <ol class="beats" id="beats"></ol>
+  </section>
+
+  <section id="rv" hidden>
+    <div id="rvEmpty"></div>
+    <div class="desk" id="rvGrid">
+        <div class="vhead" id="vhead"><div class="row"><h2 id="vTitle"></h2><label class="pick" id="verBox" hidden><span>גרסה</span><select id="ver"></select></label></div><p id="vSummary" hidden></p><div class="row" id="vStats" hidden></div></div>
+        <div class="viewer"><div class="player">
+          <video id="v" playsinline preload="auto"></video>
+          <!-- the player bar: a thick gradient bar at the video's width, a white playhead, a tick at every cut and a dot at every note -->
+          <div class="scrub" id="scrub">
+            <div class="sbar" id="sbar" title="גררו כדי לזוז בסרטון"><div id="ssegs"></div><div class="sdots" id="sdots"></div><div class="sknob" id="sknob"></div></div>
+            <div class="sinfo"><span class="snow" id="now"></span><span class="tcs" id="tc">00:00.00</span></div>
+            <div class="sctrl">
+              <button class="icon" id="b-back" title="פריים אחורה" aria-label="פריים אחורה"><svg class="i"><use href="#i-fb"/></svg></button>
+              <button id="b-play"><svg class="i"><use href="#i-play"/></svg><span>ניגון</span></button>
+              <button class="icon" id="b-fwd" title="פריים קדימה" aria-label="פריים קדימה"><svg class="i"><use href="#i-ff"/></svg></button>
+              <button class="primary cta" id="b-add"><svg class="i"><use href="#i-chat"/></svg>הערה על הפריים הזה</button>
+            </div>
+            <div class="skeys"><span><kbd>רווח</kbd> ניגון ועצירה</span><span><kbd>←</kbd> <kbd>→</kbd> פריים אחד</span><span><kbd>Shift</kbd> + <kbd>←</kbd> <kbd>→</kbd> שנייה</span><span><kbd>C</kbd> הערה</span></div>
+          </div>
+        </div></div>
+        <div class="tlbox"><div class="tl" id="tl" aria-label="ציר זמן"></div></div>
+      <aside class="side" aria-label="הערות">
+        <section class="box">
+        <div class="sidehead"><h2>ההערות שלך</h2><span class="count" id="openCount" hidden></span></div>
+        <form class="composer" id="composer" hidden>
+          <span class="cwhen">הערה ב-<b class="tcs" id="ctime"></b> <span id="cname"></span></span>
+          <span class="row" id="celBox" hidden><span class="cel"><span id="cel"></span><button type="button" id="celX" title="בלי פריט מסוים" aria-label="בלי פריט מסוים"><svg class="i"><use href="#i-x"/></svg></button></span></span>
+          <textarea id="ctext" placeholder="מה לתקן כאן? למשל, המעבר צריך להתחיל כשהיד זזה"></textarea>
+          <div class="row"><button class="primary" type="submit">שמירה</button><button type="button" class="ghost" id="cancel">ביטול</button></div>
+        </form>
+        <ul class="notes" id="notes"></ul>
+        </section>
+        <section class="box" id="eBox" hidden>
+          <div class="sidehead"><h2>הערות העורך</h2></div><p class="sub">מה Claude שינה, מה השאיר כמו שהוא, ומה כדאי לבדוק</p>
+          <ul class="enotes" id="enotes"></ul>
+        </section>
+        <section class="box" id="mBox" hidden>
+          <div class="sidehead"><h2>מפת קטעים</h2></div><p class="sub">לחיצה על קטע קופצת אליו</p>
+          <ul class="bmap" id="bmap"></ul>
+        </section>
+      </aside>
+    </div>
+  </section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const HASH = new URLSearchParams(location.hash.slice(1));
+const iso = s => '⁦' + s + '⁩'; // keep Latin names in one piece inside Hebrew text
+const fmt = t => { t = Math.max(0, t || 0); const m = Math.floor(t / 60), s = t - m * 60; return String(m).padStart(2, '0') + ':' + s.toFixed(2).padStart(5, '0'); };
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); for (const k of kids) if (k !== null && k !== undefined && k !== false) e.append(k); return e; };
+const icon = name => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('class', 'i'); s.setAttribute('aria-hidden', 'true');
+  const u = document.createElementNS('http://www.w3.org/2000/svg', 'use'); u.setAttribute('href', '#i-' + name); s.append(u); return s; };
+const when = ms => { const d = new Date(ms), today = new Date().toDateString() === d.toDateString();
+  return (today ? 'היום' : d.toLocaleDateString('he-IL', { day: 'numeric', month: 'numeric' })) + ' ' + d.toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' }); };
+const now = () => new Date().toISOString(), newId = () => Math.random().toString(36).slice(2, 10);
+const openN = list => (list || []).filter(n => n.status === 'open').length;
+let P = '', info = null, mode = '';
+const api = (x = '') => '/api/p/' + encodeURIComponent(P) + x;
+const fileUrl = rel => '/projects/' + encodeURIComponent(P) + '/' + rel.split('/').map(encodeURIComponent).join('/');
+const post = async (path, body) => { const r = await fetch(api(path), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }); if (!r.ok) throw 0; return r.json(); };
+let savedTimer;
+function saved(state) { // one save indicator for the whole room, in the header
+  const e = $('saved'); clearTimeout(savedTimer); e.textContent = ''; e.className = 'saved';
+  if (state === 'saving') e.append('שומר…');
+  else if (state === 'ok') { e.classList.add('ok'); e.append(icon('check'), 'נשמר'); savedTimer = setTimeout(() => { e.textContent = ''; }, 3000); }
+  else if (state === 'bad') { e.classList.add('bad'); e.append(icon('alert'), 'לא נשמר. פתחו שוב את חדר העריכה'); }
+}
+function notice(text, details) {
+  const n = el('div', { className: 'notice' }, icon('alert'), el('span', { textContent: text }));
+  if (details) n.append(el('details', {}, el('summary', { textContent: 'פרטים בשביל Claude' }), el('pre', { textContent: details })));
+  $('notices').append(n); return n;
+}
+const empty = (ic, title, text, small) => el('div', { className: 'empty' + (small ? ' small' : '') }, el('span', { className: 'ico' }, icon(ic)), el('b', { textContent: title }), text ? el('p', { textContent: text }) : null);
+let toastTimer;
+function toast(text, undo) { // short message with an undo button, so deleting never needs an "are you sure"
+  document.querySelector('.toast')?.remove(); clearTimeout(toastTimer);
+  const t = el('div', { className: 'toast', role: 'status' }, el('span', { textContent: text }));
+  if (undo) { const b = el('button', { textContent: 'ביטול' }); b.onclick = () => { t.remove(); undo(); }; t.append(b); }
+  document.body.append(t); toastTimer = setTimeout(() => t.remove(), 6000);
+}
+// One note, the same in both steps: the text first, then done, edit and delete.
+function noteItem(n, { onJump, meta = [], onChange, onDelete }) {
+  const done = n.status === 'done', li = el('li', { className: 'note' + (done ? ' done' : '') });
+  const txt = el('p', { className: 'txt', textContent: n.text });
+  const tog = el('button', { type: 'button', className: 'ghost' }, icon(done ? 'undo' : 'check'), done ? 'לפתוח מחדש' : 'תוקן');
+  tog.onclick = e => { e.stopPropagation(); n.status = done ? 'open' : 'done'; n.updated = now(); onChange(); };
+  const edit = el('button', { type: 'button', className: 'ghost' }, icon('pen'), 'עריכה');
+  edit.onclick = e => {
+    e.stopPropagation();
+    const ta = el('textarea', { value: n.text }), save = el('button', { type: 'submit', className: 'primary', textContent: 'שמירה' }), cancel = el('button', { type: 'button', className: 'ghost', textContent: 'ביטול' });
+    const form = el('form', { className: 'edit' }, ta, el('div', { className: 'row' }, save, cancel));
+    form.onclick = ev => ev.stopPropagation();
+    form.onsubmit = ev => { ev.preventDefault(); const v = ta.value.trim(); if (v && v !== n.text) { n.text = v; n.updated = now(); onChange(); } else close(); };
+    const close = () => { form.replaceWith(txt); acts.hidden = false; };
+    cancel.onclick = close; ta.onkeydown = ev => { if (ev.key === 'Escape') close(); if (ev.key === 'Enter' && (ev.metaKey || ev.ctrlKey)) form.requestSubmit(); };
+    txt.replaceWith(form); acts.hidden = true; ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length);
+  };
+  const del = el('button', { type: 'button', className: 'ghost' }, icon('trash'), 'מחיקה');
+  del.onclick = e => { e.stopPropagation(); onDelete(); };
+  const acts = el('div', { className: 'acts' }, tog, edit, del);
+  li.append(el('div', { className: 'meta' }, ...meta, done ? el('span', { className: 'donechip' }, icon('check'), 'תוקן') : null), txt, acts);
+  if (onJump) li.onclick = onJump;
+  return li;
+}
+
+// ---------- loading ----------
+async function load() {
+  const down = () => { $('loading').hidden = true; notice('החדר לא עונה. פתחו אותו מחדש בלחיצה כפולה על "פתח חדר עריכה".'); };
+  let projects; try { projects = (await (await fetch('/api/projects')).json()).projects; } catch { return down(); }
+  if (!projects.length) { $('loading').hidden = true; $('notices').append(empty('folder', 'עוד אין סרטונים בעבודה', 'כש-Claude יתחיל סרטון חדש, הוא יופיע כאן.')); return; }
+  P = projects.some(x => x.name === HASH.get('p')) ? HASH.get('p') : projects[0].name; // newest work first
+  document.title = 'חדר עריכה · ' + P;
+  for (const x of projects) $('proj').append(el('option', { value: x.name, textContent: iso(x.name) }));
+  $('proj').value = P; $('projBox').hidden = false;
+  $('proj').onchange = () => { location.hash = 'p=' + encodeURIComponent($('proj').value); location.reload(); };
+  try { const r = await fetch(api()); if (!r.ok) throw 0; info = await r.json(); } catch { return down(); }
+  info.notes ||= {}; info.notes.versions ||= {};
+  $('loading').hidden = true; $('steps').hidden = false;
+  if (info.sbIssues?.length) notice('בסטוריבורד חסרים חלקים. אפשר לבקש מ-Claude להשלים אותם.', info.sbIssues.join('\n'));
+  if (info.prep?.errors?.length) notice('לא הצלחתי להכין חלק מהחדר. הסרטון וההערות עובדים כרגיל. אפשר לבקש מ-Claude לבדוק את חדר העריכה.', info.prep.errors.join('\n\n'));
+  document.querySelectorAll('.steps button').forEach(b => b.onclick = () => setMode(b.dataset.m));
+  const m = HASH.get('m'); setMode(m === 'sb' || m === 'rv' ? m : info.renders.length ? 'rv' : 'sb');
+}
+function setMode(m) {
+  mode = m; $('steps').dataset.on = m;
+  document.querySelectorAll('.steps button').forEach(b => b.setAttribute('aria-selected', b.dataset.m === m));
+  $('sb').hidden = m !== 'sb'; $('rv').hidden = m !== 'rv';
+  if (m === 'sb') { $('v').pause(); drawStoryboard(); } else initReview();
+  writeHash();
+}
+function writeHash() { const h = new URLSearchParams({ p: P, m: mode }); if (mode === 'rv' && version) h.set('v', version); history.replaceState(null, '', '#' + h); }
+
+// ---------- step 1 · storyboard ----------
+// Claude groups the sentences into visual ideas (storyboard.concepts), one sentence or a passage each, with a live sketch per idea.
+// An older storyboard without concepts shows one idea per sentence, with its still.
+const LAYOUTS = { face: 'הפנים במסך מלא', pip: 'הפנים בעיגול, הגרפיקה על כל המסך', takeover: 'רק גרפיקה', split: 'מסך מפוצל', screen: 'הקלטת מסך' };
+let sb = { approved: [], notes: [] };
+function ideas() {
+  const S = info.storyboard, beats = S.beats || [];
+  const list = S.concepts?.length ? S.concepts : beats.map(b => ({ id: b.id, beats: [b.id], text: b.text, graphic: b.graphic, higgsfield: b.higgsfield, transition: b.transition, sound: b.sound, music: b.music }));
+  return list.map(c => { const bs = (c.beats || []).map(id => beats.find(b => b.id === id)).filter(Boolean);
+    return { ...c, lines: bs, start: bs[0]?.start ?? 0, image: bs[0]?.image }; });
+}
+// Sketches play only while their card is on screen, so a long storyboard stays light.
+const sketchSeen = new IntersectionObserver(es => { for (const e of es) { const s = e.target.contentWindow?.sketch; if (s) e.isIntersecting ? s.play() : s.pause(); e.target.dataset.vis = e.isIntersecting ? 1 : ''; } }, { threshold: .35 });
+// Redrawing keeps each card's frame in place (moving an iframe reloads it), so approving or a note never restarts the sketches.
+let cards = new Map();
+function drawStoryboard() {
+  const S = info.storyboard, box = $('beats');
+  sb = { approved: [...(info.notes.storyboard?.approved || [])], notes: (info.notes.storyboard?.notes || []).map(n => ({ ...n })) };
+  if (!S?.beats?.length) { $('sbTitle').parentElement.hidden = true; sketchSeen.disconnect(); cards = new Map(); box.textContent = ''; box.append(el('li', {}, empty('cards', 'עוד אין סטוריבורד לסרטון הזה', 'בקשו מ-Claude להכין סטוריבורד לפני שבונים את הסרטון. כאן תראו כל רעיון ויזואלי בסקיצה חיה, עם המשפטים שהוא מכסה.'))); return; }
+  $('sbTitle').parentElement.hidden = false;
+  const list = ideas(), ok = list.filter(c => sb.approved.includes(c.id)).length;
+  $('sbTitle').textContent = ok === list.length ? 'כל הרעיונות אושרו' : 'אושרו ' + ok + ' מתוך ' + list.length + ' רעיונות';
+  $('sbBar').style.width = (ok / list.length * 100) + '%';
+  const wide = S.format === '16:9'; box.classList.toggle('wide', wide);
+  const next = new Map();
+  list.forEach((c, i) => {
+    let k = cards.get(c.id);
+    if (!k || k.key !== c.sketch + '|' + c.image + '|' + wide) k = { key: c.sketch + '|' + c.image + '|' + wide, card: el('li'), frame: ideaFrame(c, i, wide) };
+    k.card.className = 'beat' + (wide ? ' wide' : '') + (sb.approved.includes(c.id) ? ' ok' : '');
+    if (k.card.firstChild !== k.frame) k.card.prepend(k.frame);
+    while (k.card.childNodes.length > 1) k.card.lastChild.remove();
+    k.card.append(ideaBody(c, i)); next.set(c.id, k);
+  });
+  const order = [...next.values()].map(k => k.card);
+  if (order.length !== box.children.length || order.some((x, i) => box.children[i] !== x)) box.replaceChildren(...order);
+  for (const [id, k] of cards) if (next.get(id) !== k) k.frame.querySelector('iframe') && sketchSeen.unobserve(k.frame.querySelector('iframe'));
+  cards = next;
+}
+function ideaFrame(c, i, wide) {
+  const frame = el('div', { className: 'frame' }); frame.style.aspectRatio = wide ? '16/9' : '9/16';
+  if (c.sketch) {
+    const f = el('iframe', { src: fileUrl(c.sketch), title: 'סקיצה: ' + (c.title || 'רעיון ' + (i + 1)), loading: 'lazy', tabIndex: -1 });
+    f.onload = () => { const s = f.contentWindow?.sketch; if (s && !f.dataset.vis) s.pause(); };
+    frame.append(f); sketchSeen.observe(f);
+  } else {
+    if (c.image) frame.append(el('img', { src: fileUrl(c.image), alt: '', loading: 'lazy' }));
+    if (info.storyboard.concepts?.length) frame.append(el('div', { className: 'ph', textContent: 'עוד אין סקיצה' }));
+  }
+  return frame;
+}
+function ideaBody(c, i) {
+  const mine = sb.notes.filter(n => (n.concept || n.beat) === c.id), approved = sb.approved.includes(c.id);
+  const dl = el('dl'), add = (k, v) => { if (v) dl.append(el('dt', { textContent: k }), el('dd', { textContent: v })); };
+  add('טקסט על המסך', c.text); add('גרפיקה', c.graphic); add('Higgsfield', c.higgsfield); add('מעבר', c.transition); add('סאונד', c.sound); add('מוזיקה', c.music);
+  const appr = el('button', { type: 'button', className: 'approve' + (approved ? '' : ' primary'), title: approved ? 'לחצו כדי לבטל את האישור' : '' }, icon('check'), approved ? 'אושר' : 'מאשר');
+  appr.setAttribute('aria-pressed', approved);
+  appr.onclick = () => { sb.approved = approved ? sb.approved.filter(x => x !== c.id) : [...sb.approved, c.id]; saveSb(); };
+  const noteBtn = el('button', { type: 'button' }, icon('pen'), 'הערה');
+  const ta = el('textarea', { placeholder: 'מה לשנות ברעיון הזה? למשל, במקום מכונת מזל אני רוצה שהמודעות יתפזרו על המסך' }), cancel = el('button', { type: 'button', className: 'ghost', textContent: 'ביטול' });
+  const form = el('form', { className: 'composer', hidden: true }, ta, el('div', { className: 'row' }, el('button', { className: 'primary', type: 'submit', textContent: 'שמירה' }), cancel));
+  noteBtn.onclick = () => { form.hidden = false; noteBtn.hidden = true; ta.focus(); };
+  cancel.onclick = () => { form.hidden = true; noteBtn.hidden = false; ta.value = ''; };
+  ta.onkeydown = e => { if (e.key === 'Escape') cancel.click(); if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) form.requestSubmit(); };
+  form.onsubmit = e => { e.preventDefault(); const text = ta.value.trim(); if (!text) return ta.focus();
+    sb.notes.push({ id: newId(), concept: c.id, beat: c.beats?.[0] || '', num: i + 1, t: c.start, said: c.lines.map(b => b.said).join(' '), text, status: 'open', created: now(), updated: now() }); saveSb(); };
+  const nums = c.lines.map(b => info.storyboard.beats.indexOf(b) + 1), span = nums.length > 1 ? 'משפטים ' + nums[0] + '–' + nums[nums.length - 1] : 'משפט ' + nums[0];
+  const body = el('div', { className: 'bbody' },
+    el('div', { className: 'bhead' }, el('span', { className: 'num', textContent: 'רעיון ' + (i + 1) }), el('span', { className: 'btime', textContent: span + ' · ' }, el('span', { className: 'tcs', textContent: fmt(c.start) })),
+      LAYOUTS[c.layout] ? el('span', { className: 'chip v', textContent: LAYOUTS[c.layout] }) : null),
+    c.title ? el('h3', { className: 'btitle', textContent: c.title }) : null,
+    c.idea ? el('p', { className: 'idea', textContent: c.idea }) : null,
+    c.lines.length ? el('ul', { className: 'lines' }, ...c.lines.map(b => el('li', {}, el('span', { className: 'tcs', textContent: fmt(b.start) }), el('q', { textContent: '״' + b.said + '״' })))) : null,
+    dl.children.length ? dl : null);
+  if (mine.length) body.append(el('ul', { className: 'bnotes' }, ...mine.map(n => noteItem(n, { onChange: saveSb,
+    onDelete: () => { const at = sb.notes.indexOf(n); sb.notes.splice(at, 1); saveSb(); toast('ההערה נמחקה', () => { sb.notes.splice(at, 0, n); saveSb(); }); } }))));
+  body.append(el('div', { className: 'row' }, appr, noteBtn), form);
+  return body;
+}
+async function saveSb() {
+  saved('saving');
+  try { info.notes = await post('/storyboard', sb); info.notes.versions ||= {}; saved('ok'); }
+  catch { saved('bad'); }
+  drawStoryboard();
+}
+
+// ---------- step 2 · after the edit ----------
+const v = $('v'), tl = $('tl'), composer = $('composer'), ctext = $('ctext');
+const LANES = { scenes: ['film', 'סצנות'], captions: ['cc', 'כתוביות'], graphics: ['type', 'כותרות וגרפיקה'], media: ['image', 'וידאו ותמונות'], voice: ['mic', 'קול'], sfx: ['sfx', 'אפקטים קוליים'], music: ['music', 'מוזיקה'], moves: ['moves', 'מעברים וזומים'] };
+const COLORS = { scenes: '#a78bfa', captions: '#fde047', graphics: '#c4b5fd', media: '#7dd3fc', voice: '#cbd5e1', sfx: '#fdba74', music: '#86efac', moves: '#f9a8d4' };
+const PALETTE = ['#22c55e', '#38bdf8', '#f59e0b', '#a78bfa', '#f472b6', '#2dd4bf', '#fb923c', '#94a3b8'];
+let timeline = null, version = null, notes = [], D = 0, FPS = 30, pendingT = 0, picked = null, rvReady = false;
+const scenes = () => timeline?.scenes || [];
+// The chunks of the video: its scenes, or the storyboard's ideas while there is no timeline yet.
+const chunks = () => scenes().length ? scenes() : mapItems.map((m, i, a) => ({ id: 'm' + i, label: m.label, start: m.t, duration: Math.max(0, (a[i + 1]?.t ?? D) - m.t) }));
+const span = (e, start, dur, gap = 2) => { e.style.right = 'calc(' + pct(start) + ' + ' + gap / 2 + 'px)'; e.style.width = 'max(3px, calc(' + (dur / (D || 1) * 100) + '% - ' + gap + 'px))'; return e; };
+const sceneAt = t => { let c = null; for (const s of scenes()) if (s.start <= t + 1e-3) c = s; return c; };
+const pct = t => (Math.max(0, Math.min(D, t)) / (D || 1) * 100) + '%';
+const verNum = ver => info.renders.length - info.renders.findIndex(r => r.version === ver); // oldest render is version 1
+function initReview() {
+  if (rvReady) return; rvReady = true;
+  timeline = info.timeline; FPS = timeline?.fps || 30;
+  if (timeline?.width && timeline?.height) v.style.aspectRatio = timeline.width + '/' + timeline.height;
+  if (!info.renders.length) { $('rvGrid').hidden = true; $('rvEmpty').append(empty('play', 'עוד אין סרטון ערוך לצפייה', 'כש-Claude ייצר גרסה, היא תופיע כאן. בינתיים אפשר לעבור על הסטוריבורד.')); return; }
+  for (const r of info.renders) { const open = openN(info.notes.versions[r.version]?.notes);
+    $('ver').append(el('option', { value: r.version, textContent: verNum(r.version) + (r === info.renders[0] ? ' (האחרונה)' : '') + ', ' + when(r.mtime) + (open ? ', ' + open + ' פתוחות' : '') })); }
+  $('verBox').hidden = info.renders.length < 2;
+  $('ver').value = info.renders.some(r => r.version === HASH.get('v')) ? HASH.get('v') : info.renders[0].version;
+  $('ver').onchange = () => pickVersion($('ver').value);
+  pickVersion($('ver').value);
+}
+function pickVersion(ver) {
+  version = ver; v.src = fileUrl(info.renders.find(x => x.version === ver).file);
+  notes = (info.notes.versions[ver]?.notes || []).map(n => ({ ...n }));
+  D = timeline?.duration || 0; composer.hidden = true; pick(null);
+  drawHead(); drawEditor(); drawMap(); drawTimeline(); drawNotes(); writeHash();
+}
+// What Claude wrote about this version in review/editor.json: a summary, stat chips, and its own notes.
+const KINDS = { changed: 'שיניתי', kept: 'השארתי כמו שהוא', check: 'כדאי לבדוק', fixed: 'תיקנתי' };
+const ed = () => info.editor?.[version] || {};
+function drawHead() {
+  const E = ed(), r = info.renders.find(x => x.version === version);
+  $('vTitle').textContent = ''; $('vTitle').append('גרסה ' + verNum(version), el('span', { className: 'chip', textContent: when(r.mtime) }));
+  $('vSummary').hidden = !E.summary; $('vSummary').textContent = E.summary || '';
+  const stats = Array.isArray(E.stats) ? E.stats : []; $('vStats').hidden = !stats.length;
+  $('vStats').replaceChildren(...stats.map(x => el('span', { className: 'chip tcs', textContent: x })));
+}
+function drawEditor() {
+  const list = (Array.isArray(ed().notes) ? ed().notes : []); $('eBox').hidden = !list.length;
+  $('enotes').replaceChildren(...list.map(n => {
+    const li = el('li', { className: 'enote k-' + (KINDS[n.kind] ? n.kind : 'changed') },
+      el('div', { className: 'meta' }, el('span', { textContent: KINDS[n.kind] || KINDS.changed }), Number.isFinite(n.t) ? '·' : null, Number.isFinite(n.t) ? el('span', { className: 'tcs', textContent: fmt(n.t) }) : null),
+      n.title ? el('b', { textContent: n.title }) : null, n.text ? el('p', { textContent: n.text }) : null);
+    if (Number.isFinite(n.t)) { li.dataset.t = n.t; li.title = 'קפיצה לרגע הזה'; li.onclick = () => { v.pause(); seek(n.t); }; }
+    return li;
+  }));
+}
+// The beat map: the scenes of the edit, or the storyboard's ideas when there is no timeline yet.
+let mapItems = [];
+function drawMap() {
+  mapItems = scenes().length ? scenes().map(s => ({ t: s.start, label: s.label }))
+    : info.storyboard?.beats?.length ? ideas().map((c, i) => ({ t: c.start, label: c.title || 'רעיון ' + (i + 1) })) : [];
+  $('mBox').hidden = !mapItems.length;
+  $('bmap').replaceChildren(...mapItems.map(m => { const b = el('button', { type: 'button' }, el('span', { className: 'tcs', textContent: fmt(m.t).replace(/\.\d+$/, '') }), el('span', { textContent: m.label }));
+    b.onclick = () => { v.pause(); seek(m.t + 0.5 / FPS); }; m.btn = b; return el('li', {}, b); }));
+}
+function lane(key, cls, height) {
+  const [ic, name] = LANES[key] || ['clock', 'זמן'];
+  const area = el('div', { className: 'area' }); if (height) area.style.height = height + 'px';
+  const head = el('div', { className: 'lhead', title: name }, icon(ic), el('span', { textContent: key ? name : '' }));
+  if (COLORS[key]) head.style.setProperty('--k', COLORS[key]);
+  tl.append(el('div', { className: 'lane ' + cls }, head, area));
+  return area;
+}
+function drawTimeline() {
+  tl.textContent = '';
+  const ruler = lane('', 'ruler'), step = D > 60 ? 10 : D > 20 ? 5 : D > 8 ? 2 : 1;
+  for (let t = 0; t <= D + 1e-6; t += step) { const k = el('span', { className: 'tick tcs', textContent: fmt(t).replace(/\.\d+$/, '') }); k.style.right = pct(t); ruler.append(k); }
+  ruler.dataset.pins = 1; ruler.append(el('div', { className: 'fill', id: 'fill' }));
+  segEls = [];
+  if (chunks().length) { // a chunk per scene, with its still, its name and how much of it has played
+    const area = lane('scenes', 'scenes'), st = info.stills?.[version]?.stills || [];
+    chunks().forEach((s, i) => {
+      const d = span(el('div', { className: 'seg', title: s.label + ' · ' + fmt(s.start) }, el('span', { textContent: s.label }), el('b')), s.start, s.duration, 4);
+      d.style.backgroundColor = s.color ? 'color-mix(in srgb,' + s.color + ' 35%,#1b1836)' : '';
+      const still = st.find(x => x.scene === s.id);
+      if (still) d.style.backgroundImage = 'url("' + fileUrl('review/stills-' + version + '/' + still.file) + '")';
+      area.append(d); segEls.push({ s, el: d });
+    });
+  }
+  for (const key of Object.keys(LANES)) {
+    if (key === 'scenes') continue;
+    const its = (timeline?.items || []).filter(i => i.track === key); if (!its.length) continue;
+    const rows = []; for (const it of its) { let r = rows.findIndex(end => end <= it.start + 1e-3); if (r < 0) { r = rows.length; rows.push(0); } rows[r] = it.start + it.duration; it._row = r; }
+    const area = lane(key, key, rows.length * 23 + 6);
+    for (const it of its) {
+      const short = it.duration < 1.2; // too short for its name: the row's icon, and the name on hover
+      const d = span(el('div', { className: 'item' + (short ? ' short' : ''), title: it.label + ' · ' + fmt(it.start) }, it.higgsfield ? icon('spark') : null, short ? icon(LANES[key][0]) : it.label), it.start, it.duration);
+      d.style.top = (4 + it._row * 23) + 'px';
+      d.style.background = it.higgsfield ? '#c4b5fd' : COLORS[key]; d.dataset.id = it.id;
+      d.onpointerdown = e => e.stopPropagation(); d.onclick = () => { v.pause(); seek(it.start + 0.5 / FPS); pick(it); };
+      area.append(d);
+    }
+  }
+  const cuts = el('div', { className: 'cuts' }); // the same cut lines run through every row
+  for (const s of chunks().slice(1)) { const c = el('div', { className: 'cut' }); c.style.right = 'calc(var(--lh) + (100% - var(--lh)) * ' + (s.start / (D || 1)) + ')'; cuts.append(c); }
+  const play = el('div', { className: 'play', id: 'play' });
+  tl.append(cuts, play);
+  drawPins(); refresh();
+}
+function drawPins() {
+  drawScrub();
+  const ruler = tl.querySelector('[data-pins]'); if (!ruler) return;
+  ruler.querySelectorAll('.mk').forEach(m => m.remove());
+  for (const n of notes) { const m = el('div', { className: 'mk' + (n.status === 'done' ? ' done' : ''), title: fmt(n.t) + ' · ' + n.text });
+    m.style.right = pct(n.t); m.onpointerdown = e => e.stopPropagation(); m.onclick = () => { v.pause(); seek(n.t); }; ruler.append(m); }
+}
+function pick(it) {
+  picked = it; tl.querySelectorAll('.item').forEach(x => x.classList.toggle('sel', !!it && x.dataset.id === it.id));
+  $('celBox').hidden = !it; if (it) $('cel').textContent = 'על ' + it.label;
+}
+function seek(t) { v.currentTime = Math.max(0, Math.min((D || v.duration || 0) - 0.01, t)); refresh(); }
+function tlSeek(e) { const a = tl.querySelector('.area').getBoundingClientRect(); seek((a.right - e.clientX) / a.width * D); } // time runs right to left, like the text
+let drag = false;
+tl.addEventListener('pointerdown', e => { if (!e.target.closest('.area')) return; drag = true; tl.setPointerCapture(e.pointerId); v.pause(); tlSeek(e); });
+tl.addEventListener('pointermove', e => { if (drag) tlSeek(e); });
+tl.addEventListener('pointerup', () => { drag = false; });
+// The player bar: ticks where the beats or cuts are, a dot for every note, and the same seek as the layered timeline.
+let scrubSegs = [], segEls = [];
+function drawScrub() {
+  const cs = chunks().length ? chunks() : [{ start: 0, duration: D }];
+  scrubSegs = cs.map(s => ({ s, el: span(el('div', { className: 'sseg' }, el('i')), s.start, s.duration, 3) }));
+  $('ssegs').replaceChildren(...scrubSegs.map(x => x.el));
+  $('sdots').replaceChildren(...notes.map(n => { const d = el('i', { className: 'sdot' + (n.status === 'done' ? ' done' : ''), title: fmt(n.t) + ' · ' + n.text }); d.style.right = pct(n.t); return d; }));
+  layoutScrub(); refresh();
+}
+function layoutScrub() { // each chunk shows its own slice of the one gradient, so it must know where it sits on the bar
+  const bw = sbar.getBoundingClientRect().width; sbar.style.setProperty('--bw', bw + 'px');
+  for (const x of scrubSegs) x.el.style.setProperty('--off', (x.s.start / (D || 1) * bw + 1.5) + 'px');
+}
+const sbar = $('sbar'); let sdrag = false;
+const sbarSeek = e => { const r = sbar.getBoundingClientRect(); seek((r.right - e.clientX) / r.width * D); };
+sbar.addEventListener('pointerdown', e => { sdrag = true; sbar.setPointerCapture(e.pointerId); v.pause(); sbarSeek(e); });
+sbar.addEventListener('pointermove', e => { if (sdrag) sbarSeek(e); });
+sbar.addEventListener('pointerup', () => { sdrag = false; });
+new ResizeObserver(() => $('scrub').style.setProperty('--sw', v.offsetWidth + 'px')).observe(v); // the bar is as wide as the video
+new ResizeObserver(() => layoutScrub()).observe(sbar);
+const togglePlay = () => v.paused ? v.play() : v.pause();
+$('b-play').onclick = togglePlay; v.onclick = togglePlay;
+const playState = () => { const b = $('b-play'); b.replaceChildren(icon(v.paused ? 'play' : 'pause'), el('span', { textContent: v.paused ? 'ניגון' : 'עצירה' })); };
+v.addEventListener('play', playState); v.addEventListener('pause', playState);
+function refresh() {
+  const t = v.currentTime || 0; $('tc').textContent = fmt(t) + ' · פריים ' + Math.round(t * FPS) + ' / ' + fmt(D || v.duration || 0).replace(/\.\d+$/, '');
+  $('sknob').style.right = pct(t);
+  if ($('play')) $('play').style.right = 'calc(var(--lh) + (100% - var(--lh)) * ' + (Math.min(t, D) / (D || 1)) + ')';
+  const played = s => Math.min(1, Math.max(0, (t - s.start) / (s.duration || 1)));
+  for (const x of segEls) { x.el.querySelector('b').style.width = played(x.s) * 100 + '%'; x.el.classList.toggle('on', t >= x.s.start && t < x.s.start + x.s.duration); }
+  for (const x of scrubSegs) x.el.firstChild.style.width = played(x.s) * 100 + '%';
+  if ($('fill')) $('fill').style.width = pct(t);
+  let cur = null; for (const m of mapItems) if (m.t <= t + 1e-3) cur = m;
+  const s = sceneAt(t), name = s?.label || cur?.label; $('now').textContent = ''; if (name) $('now').append(s ? 'סצנה · ' : 'קטע · ', el('b', { textContent: name }));
+  for (const m of mapItems) m.btn?.classList.toggle('on', m === cur);
+}
+(function loop() { if (mode === 'rv' && !v.paused) refresh(); requestAnimationFrame(loop); })();
+v.addEventListener('timeupdate', refresh); v.addEventListener('seeked', refresh);
+v.addEventListener('loadedmetadata', () => { if (!timeline) { D = v.duration; drawTimeline(); } else if (Math.abs(v.duration - D) > 0.15 && !$('notices').querySelector('.dur')) notice('ציר הזמן מתאים לעריכה הנוכחית ולא בדיוק לגרסה הזו, אז ייתכן שחלק מהסצנות לא יושבות בדיוק בזמן.').classList.add('dur'); });
+const step = d => { v.pause(); seek((v.currentTime || 0) + d); };
+$('b-back').onclick = () => step(-1 / FPS); $('b-fwd').onclick = () => step(1 / FPS);
+function openComposer() {
+  v.pause(); pendingT = Math.round((v.currentTime || 0) * 1000) / 1000;
+  $('ctime').textContent = fmt(pendingT); const s = sceneAt(pendingT); $('cname').textContent = s ? '· ' + s.label : '';
+  composer.hidden = false; pick(picked); ctext.focus({ preventScroll: true });
+  if (matchMedia('(max-width:900px)').matches) composer.scrollIntoView({ block: 'center', behavior: 'smooth' });
+}
+$('b-add').onclick = openComposer;
+$('cancel').onclick = () => { composer.hidden = true; ctext.value = ''; pick(null); };
+$('celX').onclick = () => pick(null);
+composer.onsubmit = e => {
+  e.preventDefault(); const text = ctext.value.trim(); if (!text) return ctext.focus();
+  const s = sceneAt(pendingT), it = picked;
+  notes.push({ id: newId(), t: pendingT, scene: s?.label || '', track: it?.track || '', trackLabel: it ? LANES[it.track]?.[1] || '' : '',
+    element: it ? it.element || it.id : '', elementLabel: it?.label || '', file: it?.file || s?.file || '', line: it?.line ?? s?.line ?? null, text, status: 'open', created: now(), updated: now() });
+  ctext.value = ''; composer.hidden = true; pick(null); saveNotes();
+};
+function drawNotes() {
+  const list = $('notes'); list.textContent = '';
+  const open = openN(notes); $('openCount').hidden = !open; $('openCount').textContent = open; $('openCount').title = open + ' הערות פתוחות';
+  if (!notes.length) list.append(el('li', {}, empty('chat', 'עוד אין הערות', 'עצרו את הסרטון איפה שמשהו לא מתאים, ולחצו "הערה על הפריים הזה" או C.', true)));
+  for (const n of [...notes].sort((a, b) => (a.status === b.status ? 0 : a.status === 'open' ? -1 : 1) || a.t - b.t)) list.append(noteItem(n, {
+    meta: [el('button', { type: 'button', className: 't tcs', title: 'קפיצה לרגע הזה' }, icon('play'), fmt(n.t)), el('span', { textContent: [n.scene, n.elementLabel].filter(Boolean).join(' · ') })],
+    onJump: () => { v.pause(); seek(n.t); }, onChange: saveNotes,
+    onDelete: () => { const at = notes.indexOf(n); notes.splice(at, 1); saveNotes(); toast('ההערה נמחקה', () => { notes.splice(at, 0, n); saveNotes(); }); } }));
+  drawPins();
+}
+async function saveNotes() {
+  drawNotes(); saved('saving');
+  try { info.notes = await post('/notes', { version, render: info.renders.find(r => r.version === version).file, notes }); info.notes.versions ||= {}; saved('ok'); }
+  catch { saved('bad'); }
+}
+document.addEventListener('keydown', e => {
+  if (mode !== 'rv' || e.target.closest('textarea, input, select') || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.code === 'KeyC' || e.code === 'KeyN') { e.preventDefault(); openComposer(); }
+  else if (e.code === 'Space') { e.preventDefault(); togglePlay(); }
+  else if (e.key === 'ArrowLeft') { e.preventDefault(); step(e.shiftKey ? 1 : 1 / FPS); }   // RTL: left is forward
+  else if (e.key === 'ArrowRight') { e.preventDefault(); step(e.shiftKey ? -1 : -1 / FPS); }
+});
+ctext.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) composer.requestSubmit(); if (e.key === 'Escape') $('cancel').click(); });
+
+// pick up changes Claude made on disk (e.g. a note marked as fixed) while the page is open
+setInterval(async () => {
+  if (!info || document.visibilityState !== 'visible' || document.activeElement?.tagName === 'TEXTAREA' || document.querySelector('form.composer:not([hidden]), form.edit')) return;
+  try { const r = await fetch(api('/notes')); if (!r.ok) return; info.notes = await r.json(); info.notes.versions ||= {}; } catch { return; }
+  if (mode === 'sb') drawStoryboard(); else if (version) { notes = (info.notes.versions[version]?.notes || []).map(n => ({ ...n })); drawNotes(); }
+}, 15000);
+load();
+</script>
+</body>
+</html>

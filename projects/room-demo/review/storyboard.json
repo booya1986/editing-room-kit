@@ -1,0 +1,129 @@
+{
+ "title": "room-demo",
+ "format": "9:16",
+ "source": "",
+ "generated": "2026-12-08T06:21:12.363Z",
+ "_help": {
+  "concepts": "Every beat belongs to exactly one concept, in order. A concept is one visual idea: one sentence, or a passage that tells one thing",
+  "concept": "{ id: \"c01\", beats: [\"b01\",\"b02\"], title, idea, layout, sketch: \"review/sketches/c01.html\", text, graphic, higgsfield, transition, sound, music }",
+  "idea": "what the viewer should understand here, and the visual metaphor that shows it (plain Hebrew, one or two sentences)",
+  "layout": "face (he stays full screen) | pip (he shrinks into a circle, the graphic takes the screen) | takeover (graphic only) | split | screen (screen recording)",
+  "sketch": "a 4-6s loop, 9:16 or 16:9, in review/sketches/<id>.html. Link /kit/sketch.css and /kit/sketch.js, use review/storyboard/<beat>.jpg for his face. See editing-room/README.md",
+  "fields": "text, graphic, higgsfield, transition, sound, music are plain Hebrew, one short sentence each. An empty field is not shown"
+ },
+ "beats": [
+  {
+   "id": "b01",
+   "start": 0.2,
+   "end": 2.9,
+   "said": "צילמתם טייק, ועכשיו צריך להפוך אותו לסרטון.",
+   "image": "review/storyboard/person.svg"
+  },
+  {
+   "id": "b02",
+   "start": 3.1,
+   "end": 6.4,
+   "said": "לפני שבונים משהו, מפרקים את מה שאמרתם לרעיונות.",
+   "image": "review/storyboard/person.svg"
+  },
+  {
+   "id": "b03",
+   "start": 6.5,
+   "end": 8.9,
+   "said": "כל רעיון מקבל סקיצה קטנה שזזה.",
+   "image": "review/storyboard/person.svg"
+  },
+  {
+   "id": "b04",
+   "start": 9.1,
+   "end": 11.9,
+   "said": "אתם מאשרים, או כותבים מה לשנות.",
+   "image": "review/storyboard/person.svg"
+  },
+  {
+   "id": "b05",
+   "start": 12.1,
+   "end": 13.9,
+   "said": "רק אז נבנה הסרטון.",
+   "image": "review/storyboard/person.svg"
+  },
+  {
+   "id": "b06",
+   "start": 14.1,
+   "end": 17.9,
+   "said": "צופים, עוצרים ברגע שלא מתאים, וכותבים הערה.",
+   "image": "review/storyboard/person.svg"
+  },
+  {
+   "id": "b07",
+   "start": 18.0,
+   "end": 20.9,
+   "said": "Claude מתקן ומוציא גרסה חדשה.",
+   "image": "review/storyboard/person.svg"
+  }
+ ],
+ "concepts": [
+  {
+   "id": "c01",
+   "beats": [
+    "b01"
+   ],
+   "title": "טייק אחד ארוך",
+   "layout": "face",
+   "idea": "נקודת ההתחלה שכל צופה מכיר. יש צילום ביד, ועדיין אין סרטון. נשארים על הדובר, עם כותרת קצרה מעליו.",
+   "sketch": "review/sketches/c01.html",
+   "text": "צילמתם טייק",
+   "transition": "זום איטי על הדובר"
+  },
+  {
+   "id": "c02",
+   "beats": [
+    "b02",
+    "b03"
+   ],
+   "title": "הטייק נחתך לרעיונות",
+   "layout": "pip",
+   "idea": "הטייק הוא פס אחד ארוך, והוא נחתך לחתיכות בצבעים שונים. כל חתיכה היא רעיון, ומתחתיה קופצת סקיצה קטנה. הדובר מתכווץ לעיגול בצד.",
+   "sketch": "review/sketches/c02.html",
+   "text": "מפרקים לרעיונות",
+   "graphic": "פס שנחתך לחמש חתיכות, ושלוש סקיצות מתחתיו",
+   "sound": "קליק קצר על כל חיתוך"
+  },
+  {
+   "id": "c03",
+   "beats": [
+    "b04"
+   ],
+   "title": "מאשרים או מעירים",
+   "layout": "takeover",
+   "idea": "שתי האפשרויות שיש לכם על כל רעיון, זו מעל זו. ירוק לאישור, צהוב להערה, עם הערה לדוגמה שנכתבת מול העיניים.",
+   "sketch": "review/sketches/c03.html",
+   "graphic": "שני כרטיסים, מאשר והערה"
+  },
+  {
+   "id": "c04",
+   "beats": [
+    "b05"
+   ],
+   "title": "רק אז בונים",
+   "layout": "takeover",
+   "idea": "משפט אחד גדול על המסך, ופס התקדמות שמתמלא. הצופה מבין שהבנייה באה אחרי ההסכמה, לא לפניה.",
+   "sketch": "review/sketches/c04.html",
+   "text": "רק אז בונים",
+   "transition": "הכותרת קופצת פנימה"
+  },
+  {
+   "id": "c05",
+   "beats": [
+    "b06",
+    "b07"
+   ],
+   "title": "הערה על רגע, וגרסה חדשה",
+   "layout": "takeover",
+   "idea": "נגן קטן שעוצר באמצע, נקודה צהובה על ציר הזמן והערה מתחתיה. אחר כך גרסה 1 הופכת לגרסה 2 וההערה מסומנת כמתוקנת.",
+   "sketch": "review/sketches/c05.html",
+   "graphic": "נגן, ציר זמן עם נקודת הערה, ושתי תוויות של גרסאות",
+   "sound": "צליל רך כשההערה מסומנת כמתוקנת"
+  }
+ ]
+}
