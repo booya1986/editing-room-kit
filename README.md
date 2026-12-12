@@ -6,7 +6,7 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/macOS-ready-0a0918?style=flat-square&logo=apple&logoColor=white" alt="macOS">
-  <img src="https://img.shields.io/badge/Windows-beta-0a0918?style=flat-square&logo=windows&logoColor=white" alt="Windows beta">
+  <img src="https://img.shields.io/badge/Windows-beta-0a0918?style=flat-square" alt="Windows beta">
   <img src="https://img.shields.io/badge/Claude_Code-required-8b5cf6?style=flat-square" alt="Claude Code">
   <img src="https://img.shields.io/badge/cost-free-4ade80?style=flat-square" alt="Free">
   <img src="https://img.shields.io/badge/license-MIT-22d3ee?style=flat-square" alt="MIT">
@@ -38,16 +38,16 @@
 
 זהו. Claude מוריד את הסטודיו לתיקייה `editing-room` במסמכים, בודק מה חסר במחשב, אומר מה הוא עומד להתקין ומחכה לאישור. אחד הכלים הופך דיבור לטקסט. הוא שוקל 1.6 ג׳יגה ויורד פעם אחת.
 
-> **מה צריך.** Claude Code, באפליקציה של Claude בלשונית Code או בטרמינל. בצ׳אט הרגיל של Claude זה לא יעבוד, כי אין לו גישה למחשב.
+> **מה צריך.** את Claude Code, באפליקציה של Claude בלשונית Code או בטרמינל. בצ׳אט הרגיל של Claude זה לא יעבוד, כי אין לו גישה למחשב.
 
 <table>
 <tr>
 <th width="50%">Mac</th>
-<th width="50%">Windows · בטא</th>
+<th width="50%">Windows</th>
 </tr>
 <tr>
-<td valign="top">עובד ונבדק. הכלים מותקנים עם Homebrew. אם הוא לא מותקן במק, Claude יסביר איך מתקינים אותו. זה צעד אחד שלכם, כי הוא מבקש את הסיסמה של המק.</td>
-<td valign="top">חדש, ועדיין לא נבדק על מחשב Windows אמיתי. הכלים מותקנים עם winget, שמגיע עם Windows 10 ו-11. נתקעתם? <a href="https://github.com/booya1986/editing-room-kit/issues">ספרו לנו</a>.</td>
+<td valign="top"><b>עובד ונבדק.</b> הכלים מותקנים עם Homebrew. אם הוא לא מותקן במק, Claude יסביר איך מתקינים אותו. זה צעד אחד שלכם, כי הוא מבקש את הסיסמה של המק.</td>
+<td valign="top"><b>בטא.</b> חדש, ועדיין לא נבדק על מחשב Windows אמיתי. הכלים מותקנים עם winget, שמגיע עם Windows 10 ו-11. נתקעתם? <a href="https://github.com/booya1986/editing-room-kit/issues">ספרו לנו</a>.</td>
 </tr>
 </table>
 
