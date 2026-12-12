@@ -14,9 +14,9 @@ src="$(ls -d "$tmp"/*/ | head -1)"
 
 if [ -d "$DEST/editing-room" ]; then
   echo "Updating $DEST (your videos are not touched)"
-  rm -rf "$DEST/editing-room" "$DEST/.claude/skills/editing-room" "$DEST/.claude/skills/video-guide"
+  rm -rf "$DEST/editing-room" "$DEST/docs" "$DEST/.claude/skills/editing-room" "$DEST/.claude/skills/video-guide"
   mkdir -p "$DEST/.claude/skills"
-  cp -R "$src/editing-room" "$DEST/"
+  cp -R "$src/editing-room" "$src/docs" "$DEST/"
   cp -R "$src/.claude/skills/editing-room" "$src/.claude/skills/video-guide" "$DEST/.claude/skills/"
   cp "$src"/setup.sh "$src"/install.sh "$src"/README.md "$src"/CLAUDE.md "$DEST/"
   mkdir -p "$DEST/raw" "$DEST/projects" "$DEST/exports"
