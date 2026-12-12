@@ -48,7 +48,7 @@ List the projects in `projects/` (skip `room-demo`). For each, read `plan/brief.
 
 ## Before stage 0: is the computer ready?
 
-On the first video on this computer, run `bash setup.sh --check` as the `editing-room` skill says. If something is missing, say in plain words what will be installed and its size, and that the script may add one line to `~/.zprofile` so the Mac finds Homebrew's tools, then run `bash setup.sh` on their yes. If the output says Homebrew is missing, guide them through its steps: that one needs their password, so it is theirs. If it says to restart Claude, tell them to quit Claude completely (Cmd+Q) and open it again, then write "תמשיך". A missing tool is not needed until stage 4 (recording and transcription) and 7 (the cut), so the user can do stages 0 to 3 while things install.
+On the first video on this computer, run `bash setup.sh --check` as the `editing-room` skill says. If something is missing, say in plain words what will be installed and its size, and that the script may add one line to `~/.zprofile` so the Mac finds Homebrew's tools, then run `bash setup.sh` on their yes. If the output says Homebrew is missing, guide them through its steps: that one needs their password, so it is theirs. If it says to restart Claude, tell them to quit Claude completely (Cmd+Q) and open it again, then write "תמשיך". On Windows use `setup.ps1` the same way, as the `editing-room` skill says. A missing tool is not needed until stage 4 (recording and transcription) and 7 (the cut), so the user can do stages 0 to 3 while things install.
 
 ## Stage 0 · Voice-over or filmed?
 

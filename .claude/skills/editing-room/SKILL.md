@@ -53,6 +53,8 @@ If something is missing, tell the user what will be installed and how big it is 
 
 The check also says whether the double-click launcher is blocked. A folder that arrived as a zip from another Mac is flagged by macOS, and the launcher will not open until that flag is cleared. If the check reports it as blocked, run `bash setup.sh` with the user's OK even when no tool is missing. It clears the flag and restores the launcher's run permission, and touches only this folder.
 
+**On Windows** (new, not yet tested on a real PC) use `powershell -ExecutionPolicy Bypass -File setup.ps1 -Check` and, on the user's yes, the same without `-Check`. It installs Node and ffmpeg with winget and puts whisper.cpp in the user's AppData. There is no Homebrew, no `~/.zprofile` and no launcher flag. If winget is missing it prints how to get it from the Microsoft Store. Restarting Claude means quitting it completely and opening it again. Tell the user the Windows version is new, and if a step fails, show them the error in plain words instead of guessing.
+
 The video itself is built with HyperFrames (HTML rendered to video). Its skills are not part of this folder. If `/hyperframes` is not among your skills, ask the user to approve installing them, run `npx --yes hyperframes skills update` (it installs the core skills without questions), and ask them to restart the session so the skills load. The user can also install them by hand with `npx skills add heygen-com/hyperframes` and pick "Core Skills" in the list it shows.
 
 ## Step 1 · From take to sentences
@@ -121,9 +123,9 @@ Copy the approved render to `exports/<project>/<project>_9x16.mp4` (or `_16x9`).
 node editing-room/server.mjs
 ```
 
-Run it in the background from the studio folder, then give the user http://127.0.0.1:4477. They can also double-click `editing-room/פתח חדר עריכה.command`. The server has no dependencies and answers only on this computer.
+Run it in the background from the studio folder, then give the user http://127.0.0.1:4477. They can also double-click `editing-room/פתח חדר עריכה.command` (on Windows, `editing-room/Open editing room (Windows).bat`). The server has no dependencies and answers only on this computer.
 
-- The port is 4477. If it is busy with an older copy of this room, stop that one with `lsof -ti tcp:4477 -sTCP:LISTEN | xargs kill -9`. Keep `-sTCP:LISTEN`, without it the command also kills the browser tab that is open on the room.
+- The port is 4477. If it is busy with an older copy of this room, stop that one with `lsof -ti tcp:4477 -sTCP:LISTEN | xargs kill -9`. Keep `-sTCP:LISTEN`, without it the command also kills the browser tab that is open on the room. On Windows find the listener with `netstat -ano | findstr :4477 | findstr LISTENING` and stop that PID with `taskkill /F /PID <pid>`.
 - Tell the user the port, and stop the server when the session's work is done.
 - The room prepares what it needs when the page loads (the timeline after the composition changed, a still per scene after a new render), so there is normally nothing to run by hand.
 

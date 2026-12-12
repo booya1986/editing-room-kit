@@ -12,9 +12,9 @@ const src = path.resolve(srcArg), out = path.resolve(outArg);
 if (!fs.existsSync(src)) { console.error('not found: ' + srcArg); process.exit(1); }
 const model = process.env.WHISPER_MODEL || path.join(os.homedir(), '.cache', 'whisper-cpp', 'ggml-large-v3-turbo.bin');
 const MODEL_URL = 'https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-large-v3-turbo.bin';
-if (!fs.existsSync(model)) { console.error(`whisper model missing: ${model}\nRun  bash setup.sh  or download it:\n  mkdir -p "${path.dirname(model)}" && curl -L -o "${model}" ${MODEL_URL}`); process.exit(1); }
-const has = bin => { try { execFileSync('which', [bin], { stdio: 'ignore' }); return true; } catch { return false; } };
-for (const [bin, pkg] of [['ffmpeg', 'ffmpeg'], ['whisper-cli', 'whisper-cpp']]) if (!has(bin)) { console.error(`${bin} is not installed. Run:  brew install ${pkg}`); process.exit(1); }
+if (!fs.existsSync(model)) { console.error(`whisper model missing: ${model}\nRun  bash setup.sh  (Windows: setup.ps1)  or download it:\n  mkdir -p "${path.dirname(model)}" && curl -L -o "${model}" ${MODEL_URL}`); process.exit(1); }
+const has = bin => { try { execFileSync(process.platform === 'win32' ? 'where' : 'which', [bin], { stdio: 'ignore' }); return true; } catch { return false; } };
+for (const [bin, pkg] of [['ffmpeg', 'ffmpeg'], ['whisper-cli', 'whisper-cpp']]) if (!has(bin)) { console.error(`${bin} is not installed. Run:  ${process.platform === 'win32' ? 'powershell -ExecutionPolicy Bypass -File setup.ps1' : 'brew install ' + pkg}`); process.exit(1); }
 
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'room-transcribe-'));
 try {
